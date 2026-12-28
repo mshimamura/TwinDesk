@@ -37,7 +37,7 @@ open_attention_issue() {
     >/dev/null 2>&1 || true
 }
 UPSTREAM_URL="https://github.com/InukaAsith/TwinDesk.git"
-PRUNE=(android android-tv ios-control linux linux-helper nix tools
+PRUNE=(android android-tv hop ios-control linux linux-helper nix tools
        windows windows-helper .mcp.json)
 
 git remote get-url upstream >/dev/null 2>&1 || git remote add upstream "$UPSTREAM_URL"
@@ -59,6 +59,11 @@ git merge --no-commit --no-ff "refs/upstream/$TAG" || true
 # delete the both-modified files resolved below.)
 git status --porcelain | awk '$1 == "DU" {print $2}' |
   xargs -r git rm -qf --ignore-unmatch --
+
+# Added upstream, unmerged only because the fork never had them
+# (new files in a directory the fork pruned or reshaped): take them.
+git status --porcelain | awk '$1 == "UA" {print $2}' |
+  xargs -r git add --
 
 # Prune non-iOS platforms upstream (re-)added since the last sync.
 for d in "${PRUNE[@]}"; do
