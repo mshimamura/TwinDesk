@@ -15,7 +15,7 @@ struct FilesView: View {
                 GlassGroup {
                     Columns {
                         HStack(spacing: 12) {
-                            Button { picking = true } label: { ActionCard(symbol: "folder.fill.badge.plus", color: Page.files.color, title: tr("Files"), sign: "plus") }
+                            Button { picking = true } label: { ActionCard(symbol: "folder.fill.badge.plus", color: Page.files.color, title: tr("Files"), sign: "plus", tall: true) }
                                 .buttonStyle(PressScale()).hoverLift().keyboardShortcut("o", modifiers: .command)
                             // PhotosPicker is iOS 16; the PHPicker sheet below is the iOS 15 path.
                             Button { pickingPhotos = true } label: {
@@ -48,13 +48,15 @@ struct FilesView: View {
                         }
                         .buttonStyle(.plain).glassCard().hoverLift()
 
+                        VStack(alignment: .leading, spacing: 10) { PhotosInRow() }.glassCard()
+
                         DriveCards()
 
                         if core.connected {
                             Label(Device.isPad ? tr("Or drag files here from Files, Photos or Safari") : tr("Or drag files onto TwinDesk from another app"),
                                   systemImage: "hand.draw")
-                                .font(.subheadline).foregroundStyle(.secondary)
-                                .frame(maxWidth: .infinity).padding(.vertical, 22)
+                                .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                                .frame(maxWidth: .infinity).padding(.vertical, 22).padding(.horizontal, 18)
                                 .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])).foregroundStyle(.secondary.opacity(0.5)))
                         }
                     } right: {
@@ -103,5 +105,23 @@ struct FilesView: View {
     private func openReceived() {
         let dir = Files.receivedDir
         if let url = URL(string: "shareddocuments://" + dir.path) { UIApplication.shared.open(url) }
+    }
+}
+
+// Received pictures and videos into Photos (Core/PhotosIn.swift): here and in Flick's settings.
+struct PhotosInRow: View {
+    @EnvironmentObject var core: Core
+    var body: some View {
+        let _ = core.tick
+        let on = PhotosIn.on(core.store)
+        ToggleRow(symbol: "photo.on.rectangle", color: Page.photos.color, title: tr("Save pictures and videos to Photos"), detail: tr("The ones you receive. They stay in Received too"),
+                  on: Binding(get: { on }, set: { core.store.setFlag(PhotosIn.key, $0); core.changed() }))
+        if on && PhotosIn.refused {
+            HStack {
+                Text(tr("TwinDesk may not add to Photos.")).font(.footnote).foregroundStyle(TDColor.warn)
+                Spacer()
+                Button(tr("Open Settings")) { if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) } }.secondaryButton().controlSize(.small)
+            }
+        }
     }
 }

@@ -4,6 +4,24 @@
 import Foundation
 import Intents
 
+// The last Send Clipboard, whichever way it was started: the only sign iOS gives an app that Back Tap is
+// set up (Shortcuts page, BackTapCard). Upstream defines this in its AppIntents file; here the SiriKit
+// handler records it.
+@MainActor
+enum ClipRun {
+    private(set) static var last: (at: Date, ok: Bool, said: String)?
+
+    static func say(_ send: () -> Bool) -> String {
+        let core = Core.shared
+        let ok = core.connected && send()
+        let said = ok ? tr("Sent to {name}.", ["name": core.link.host?.name ?? tr("the computer")])
+            : core.connected ? tr("Nothing to send.") : tr("Not connected to a computer.")
+        last = (Date(), ok, said)
+        core.changed()
+        return said
+    }
+}
+
 enum ShortcutAction {
     case sendClipboard, saveCopiedFiles, connect, sendFiles, showScreen, playPause, lockComputer
 }
@@ -28,10 +46,9 @@ enum ShortcutActions {
             return done(tr("Connecting to {name}…", ["name": host.name]))
 
         case .sendClipboard:
-            guard await ready(core) else { return fail("Not connected to a computer.") }
-            return core.clip.sendCurrent(force: true)
-                ? done(tr("Sent to {name}.", ["name": core.link.host?.name ?? tr("the computer")]))
-                : fail("Nothing to send.")
+            _ = await ready(core)
+            let said = ClipRun.say { core.clip.sendCurrent(force: true) }
+            return ClipRun.last?.ok == true ? done(said) : fail(said)
 
         case .saveCopiedFiles:
             guard core.connected, core.fclip.offer != nil else { return fail("Nothing copied on the computer.") }
