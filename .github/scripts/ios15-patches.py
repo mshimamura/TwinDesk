@@ -558,6 +558,40 @@ edit(
             return ClipRun.last?.ok == true ? done(said) : fail(said)""",
 )
 
+# --- v4.0.1: ios/build.sh ----------------------------------------------
+# Upstream picks the TdStream spec when its viewer library was built;
+# core/ is pruned in this fork (the library targets iOS 16), so the
+# check simply never fires and the app builds without TdStream, showing
+# screens through WebRTC as before. The fork's VERSION line stays.
+resolve_conflict('ios/build.sh', ['SPEC=project.yml', 'VERSION="${VERSION#v}"'], 'VERSION="${VERSION#v}"\n# With TdStream\'s viewer when it was built (../core/screen/ios/build.sh).\nSPEC=project.yml; [ ! -f ../core/screen/ios/out/iphoneos/libtdview.a ] || SPEC=project-tdstream.yml\nxcodegen generate --quiet --spec $SPEC\n')
+
+# SettingsView: ToolbarContentBuilder buildIf is iOS 16.
+edit(
+    "ios/TwinDesk/UI/SettingsView.swift",
+    """        .toolbar {
+            if !part.isEmpty {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { withAnimation(.easeInOut(duration: 0.2)) { part = "" } } label: { Image(systemName: "chevron.left") }.accessibilityLabel(tr("Back"))
+                }
+            }
+        }""",
+    """        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                // ToolbarContentBuilder's buildIf is iOS 16; the condition goes inside the item.
+                if !part.isEmpty {
+                    Button { withAnimation(.easeInOut(duration: 0.2)) { part = "" } } label: { Image(systemName: "chevron.left") }.accessibilityLabel(tr("Back"))
+                }
+            }
+        }""",
+)
+
+# TermView: persistentSystemOverlays is iOS 16.
+edit(
+    "ios/TwinDesk/UI/TermView.swift",
+    "            .persistentSystemOverlays(.hidden)",
+    "            .modifier(PersistentOverlaysCompat(hidden: true)) // persistentSystemOverlays is iOS 16",
+)
+
 if changed:
     subprocess.check_call(["git", "add", "--"] + changed)
     print("ios15-patches: applied to " + ", ".join(changed))

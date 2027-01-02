@@ -37,7 +37,7 @@ open_attention_issue() {
     >/dev/null 2>&1 || true
 }
 UPSTREAM_URL="https://github.com/InukaAsith/TwinDesk.git"
-PRUNE=(android android-tv hop ios-control linux linux-helper nix tools
+PRUNE=(android android-tv core hop ios-control linux linux-helper nix tools
        windows windows-helper .mcp.json)
 
 git remote get-url upstream >/dev/null 2>&1 || git remote add upstream "$UPSTREAM_URL"
@@ -52,7 +52,24 @@ fi
 
 # A conflicting merge exits non-zero; the resolution below decides whether
 # the conflicts are the mechanical kind. A clean merge is fine too.
-git merge --no-commit --no-ff "refs/upstream/$TAG" || true
+#
+# Upstream 4.0 was developed in parallel with 3.6.x from an old base, so
+# the last merged upstream release is not an ancestor of the 4.x tags and
+# a plain merge conflicts add/add on everything added since that base.
+# When that is the case, merge three-way with the last merged upstream
+# commit (the second parent of the most recent first-parent merge here)
+# as the virtual base: that is the tree this fork's changes were made
+# against, so only real differences conflict.
+LAST_MERGE=$(git rev-list --merges --first-parent -1 HEAD)
+LAST_UPSTREAM=""
+[ -z "$LAST_MERGE" ] || LAST_UPSTREAM=$(git show -s --format=%P "$LAST_MERGE" | awk '{print $2}')
+if [ -n "$LAST_UPSTREAM" ] && ! git merge-base --is-ancestor "$LAST_UPSTREAM" "refs/upstream/$TAG"; then
+  echo "Last merged upstream $LAST_UPSTREAM is not an ancestor of $TAG; merging with it as the virtual base."
+  git merge --no-commit --no-ff -s ours "refs/upstream/$TAG" >/dev/null
+  git merge-recursive "$LAST_UPSTREAM" -- HEAD "refs/upstream/$TAG" || true
+else
+  git merge --no-commit --no-ff "refs/upstream/$TAG" || true
+fi
 
 # Deleted in the fork, modified upstream: the deletion wins.
 # (Not --diff-filter=DU: that is "deleted OR unmerged" and would also
