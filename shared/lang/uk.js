@@ -536,6 +536,8 @@
   "Done": "Готово",
   "Don’t skip": "Не пропускати",
   "Connection troubleshooter": "Усунення несправностей підключення",
+  "The macOS firewall blocks incoming connections to TwinDesk. In System Settings › Network › Firewall › Options, set twindesk-engine to “Allow incoming connections”, then select Check again.": "Брандмауер macOS блокує вхідні з’єднання з TwinDesk. Відкрийте «Системні параметри» › «Мережа» › «Брандмауер» › «Параметри», дозвольте вхідні з’єднання для twindesk-engine і виберіть «Перевірити ще раз».",
+  "The macOS firewall blocks all incoming connections. In System Settings › Network › Firewall › Options, turn off “Block all incoming connections”, then select Check again.": "Брандмауер macOS блокує всі вхідні з’єднання. Відкрийте «Системні параметри» › «Мережа» › «Брандмауер» › «Параметри», вимкніть блокування всіх вхідних з’єднань і виберіть «Перевірити ще раз».",
   "Transport": "Спосіб зв’язку",
   "Round-trip time": "Час передавання туди й назад",
   "Identity could not be verified": "Ідентичність не підтверджено",
@@ -4862,4 +4864,7 @@
   "Phones and tablets": "Телефони й планшети",
   "May open a terminal on this computer": "Може відкривати термінал на цьому комп’ютері",
   "In TwinDesk on the phone, open Terminal. This computer asks once whether it may.": "У TwinDesk на телефоні відкрийте «Термінал». Цей комп’ютер один раз запитає, чи можна.",
+  "Some of TwinDesk’s files are missing or can’t be read.": "Деякі файли TwinDesk відсутні або не читаються.",
+  "Quit TwinDesk, then open TwinDesk Portable again to restore its files.": "Закрийте TwinDesk і знову відкрийте TwinDesk Portable, щоб відновити файли.",
+  "Install TwinDesk again to restore its files.": "Установіть TwinDesk знову, щоб відновити файли.",
 });

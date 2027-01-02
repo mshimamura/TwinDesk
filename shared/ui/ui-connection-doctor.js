@@ -41,14 +41,17 @@
 
     const d = s.discovery;
     add('discovery', 'wifi', t('Discovery'), d?.on === true ? t('On') : d?.on === false ? t('Off') : t('Unknown'), d?.on === true ? 'ok' : d?.on === false ? 'warn' : 'off');
+    const fw = s.firewall;
     if (mac) {
+      if (fw?.ok === false && !fw.checking) add('firewall', 'lock', t('Firewall'), fw.blockAll
+        ? t('The macOS firewall blocks all incoming connections. In System Settings › Network › Firewall › Options, turn off “Block all incoming connections”, then select Check again.')
+        : t('The macOS firewall blocks incoming connections to TwinDesk. In System Settings › Network › Firewall › Options, set twindesk-engine to “Allow incoming connections”, then select Check again.'), 'bad');
       add('localNetwork', 'lock', t('Local Network'), permission(d?.localNetwork), level(d?.localNetwork), 'localNetwork');
       const p = s.permissions?.screen;
       const screen = p === 'granted' ? true : ['denied', 'restricted', 'not-determined'].includes(p) ? false : null;
       add('screen', 'system', t('Screen Recording'), permission(screen), level(screen), 'screen');
       add('accessibility', 'cursor', t('mac.accessibility'), permission(s.permissions?.accessibility), level(s.permissions?.accessibility), 'accessibility');
     } else {
-      const fw = s.firewall;
       const unknown = fw?.error || fw?.unread || fw?.ok == null || (linux && !fw.tool);
       const why = !unknown && !fw.ok && UI.firewallHint ? UI.firewallHint(fw) : '';
       if (fw?.checking) add('firewall', 'lock', t('Firewall'), t('Checking…'), 'off');

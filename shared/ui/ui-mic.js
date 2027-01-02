@@ -51,23 +51,25 @@
         : m.error && /microphone/i.test(m.error) && !m.sending ? m.error
           : !m.peerAccepts ? t('Turned off on {device}', { device })
             : m.sending ? t('In use on {device}', { device }) : t('Connecting…'));
+      // Linux: the TwinDesk Microphone couldn't be made (no pactl, #1031): said for a phone too.
+      const made = a.micReceive && m.linux && m.error && /TwinDesk microphone/.test(m.error) ? m.error : '';
       if (kind === 'ios') { // its app captures it (phone.mic.want)
         const im = ((s.phone || {}).bridge || {}).iosMic || {};
         const where = m.linux ? t('Apps here pick “TwinDesk Microphone”') : t('Plays into a virtual audio cable (VB-CABLE, BlackHole) when one is installed, else the speakers');
         recvRow.setHint(!a.micReceive ? where
-          : im.error ? im.error
+          : made || im.error ? made || im.error
             : im.on ? t('Live: {where}', { where }) : t('Open TwinDesk on {device} to start its microphone', { device }));
         return;
       }
       if (kind === 'android') { // through wireless debugging
         const ready = ((s.phone || {}).bridge || {}).state === 'ready';
-        recvRow.setHint(!ready ? t('Needs wireless debugging (Phone page) and Android 11 or later')
+        recvRow.setHint(made ? made : !ready ? t('Needs wireless debugging (Phone page) and Android 11 or later')
           : m.linux ? t('Apps here pick “TwinDesk Microphone”. Android 11 or later')
             : t('Plays into a virtual audio cable (VB-CABLE, BlackHole) when one is installed, else the speakers. Android 11 or later'));
         return;
       }
       recvRow.setHint(!a.micReceive ? (m.linux || a.micReceive === undefined ? t('Apps here pick it as “TwinDesk Microphone”') : t('Apps here pick it through a virtual audio cable'))
-        : m.outError ? m.outError // the output picked couldn't be used (#492)
+        : made || m.outError ? made || m.outError // no TwinDesk Microphone; the output picked couldn't be used (#492)
         : m.linux ? (m.receiving ? t('Live: apps pick “TwinDesk Microphone”') : t('Apps pick “TwinDesk Microphone”. Waiting for {device}', { device }))
           : m.into ? (m.receiving ? t('Live into {output}: apps pick its other end as the microphone', { output: m.into }) : t('Into {output}. Waiting for {device}', { output: m.into, device }))
             : t('No virtual audio cable found: it plays on the speakers. Install VB-CABLE (Windows) or BlackHole (macOS) and apps can pick it as a microphone'));

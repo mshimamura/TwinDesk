@@ -518,6 +518,8 @@
   "Done": "Selesai",
   "Don’t skip": "Don’t skip",
   "Connection troubleshooter": "Connection troubleshooter",
+  "The macOS firewall blocks incoming connections to TwinDesk. In System Settings › Network › Firewall › Options, set twindesk-engine to “Allow incoming connections”, then select Check again.": "Firewall macOS memblokir koneksi masuk ke TwinDesk. Di Pengaturan Sistem › Jaringan › Firewall › Opsi, atur twindesk-engine ke “Izinkan koneksi masuk”, lalu pilih “Check again”.",
+  "The macOS firewall blocks all incoming connections. In System Settings › Network › Firewall › Options, turn off “Block all incoming connections”, then select Check again.": "Firewall macOS memblokir semua koneksi masuk. Di Pengaturan Sistem › Jaringan › Firewall › Opsi, matikan “Blokir semua koneksi masuk”, lalu pilih “Check again”.",
   "Transport": "Transport",
   "Round-trip time": "Round-trip time",
   "Identity could not be verified": "Identity not verified",
@@ -4862,4 +4864,7 @@
   "Phones and tablets": "Ponsel dan tablet",
   "May open a terminal on this computer": "Boleh membuka terminal di komputer ini",
   "In TwinDesk on the phone, open Terminal. This computer asks once whether it may.": "Di TwinDesk pada ponsel, buka Terminal. Komputer ini bertanya sekali apakah boleh.",
+  "Some of TwinDesk’s files are missing or can’t be read.": "Beberapa file TwinDesk hilang atau tidak dapat dibaca.",
+  "Quit TwinDesk, then open TwinDesk Portable again to restore its files.": "Keluar dari TwinDesk, lalu buka kembali TwinDesk Portable untuk memulihkan filenya.",
+  "Install TwinDesk again to restore its files.": "Instal ulang TwinDesk untuk memulihkan filenya.",
 });

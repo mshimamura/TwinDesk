@@ -529,6 +529,8 @@
   "Done": "בוצע",
   "Don’t skip": "אל תדלג",
   "Connection troubleshooter": "פותר בעיות חיבור",
+  "The macOS firewall blocks incoming connections to TwinDesk. In System Settings › Network › Firewall › Options, set twindesk-engine to “Allow incoming connections”, then select Check again.": "חומת האש של macOS חוסמת חיבורים נכנסים אל TwinDesk. בהגדרות המערכת › רשת › חומת אש › אפשרויות, הגדירו את twindesk-engine ל„אפשר חיבורים נכנסים”, ואז בחרו „בדוק שוב”.",
+  "The macOS firewall blocks all incoming connections. In System Settings › Network › Firewall › Options, turn off “Block all incoming connections”, then select Check again.": "חומת האש של macOS חוסמת את כל החיבורים הנכנסים. בהגדרות המערכת › רשת › חומת אש › אפשרויות, כבו את „חסום את כל החיבורים הנכנסים”, ואז בחרו „בדוק שוב”.",
   "Transport": "תעבורה",
   "Round-trip time": "זמן הלוך-חזור",
   "Identity could not be verified": "הזהות לא אומתה",
@@ -4870,4 +4872,7 @@
   "Phones and tablets": "טלפונים וטאבלטים",
   "May open a terminal on this computer": "רשאי לפתוח מסוף במחשב הזה",
   "In TwinDesk on the phone, open Terminal. This computer asks once whether it may.": "ב־TwinDesk בטלפון, יש לפתוח את המסוף. המחשב הזה שואל פעם אחת אם מותר.",
+  "Some of TwinDesk’s files are missing or can’t be read.": "חלק מהקבצים של TwinDesk חסרים או שאי אפשר לקרוא אותם.",
+  "Quit TwinDesk, then open TwinDesk Portable again to restore its files.": "צאו מ־TwinDesk ופתחו שוב את TwinDesk Portable כדי לשחזר את הקבצים.",
+  "Install TwinDesk again to restore its files.": "התקינו שוב את TwinDesk כדי לשחזר את הקבצים.",
 });

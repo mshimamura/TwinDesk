@@ -529,6 +529,8 @@
   "Double-tap the hotkey to take everything back": "Pressione a tecla de atalho duas vezes para trazer tudo de volta",
   "Double-tap to turn cursor sharing on or off": "Pressione duas vezes para ativar ou desativar o compartilhamento do cursor",
   "Connection troubleshooter": "Solução de problemas da conexão",
+  "The macOS firewall blocks incoming connections to TwinDesk. In System Settings › Network › Firewall › Options, set twindesk-engine to “Allow incoming connections”, then select Check again.": "O firewall do macOS bloqueia as conexões de entrada do TwinDesk. Em Ajustes do Sistema › Rede › Firewall › Opções, defina twindesk-engine como “Permitir conexões de entrada” e selecione “Verificar novamente”.",
+  "The macOS firewall blocks all incoming connections. In System Settings › Network › Firewall › Options, turn off “Block all incoming connections”, then select Check again.": "O firewall do macOS bloqueia todas as conexões de entrada. Em Ajustes do Sistema › Rede › Firewall › Opções, desative “Bloquear todas as conexões de entrada” e selecione “Verificar novamente”.",
   "Transport": "Tipo de conexão",
   "Round-trip time": "Tempo de ida e volta",
   "Identity could not be verified": "Não foi possível verificar a identidade do computador",
@@ -4875,4 +4877,7 @@
   "Phones and tablets": "Telefones e tablets",
   "May open a terminal on this computer": "Pode abrir um terminal neste computador",
   "In TwinDesk on the phone, open Terminal. This computer asks once whether it may.": "No TwinDesk do telefone, abra Terminal. Este computador pergunta uma vez se ele pode.",
+  "Some of TwinDesk’s files are missing or can’t be read.": "Alguns arquivos do TwinDesk estão faltando ou não podem ser lidos.",
+  "Quit TwinDesk, then open TwinDesk Portable again to restore its files.": "Encerre o TwinDesk e abra o TwinDesk Portable novamente para restaurar os arquivos.",
+  "Install TwinDesk again to restore its files.": "Instale o TwinDesk novamente para restaurar os arquivos.",
 });

@@ -536,6 +536,8 @@
   "Done": "නිමයි",
   "Don’t skip": "මඟ නොහරින්න",
   "Connection troubleshooter": "සම්බන්ධතා ගැටලු විසඳන්නා",
+  "The macOS firewall blocks incoming connections to TwinDesk. In System Settings › Network › Firewall › Options, set twindesk-engine to “Allow incoming connections”, then select Check again.": "macOS ෆයර්වෝලය TwinDesk වෙත එන සම්බන්ධතා අවහිර කරයි. System Settings › Network › Firewall › Options හි twindesk-engine “Allow incoming connections” ලෙස සකසා, “නැවත පරීක්ෂා කරන්න” තෝරන්න.",
+  "The macOS firewall blocks all incoming connections. In System Settings › Network › Firewall › Options, turn off “Block all incoming connections”, then select Check again.": "macOS ෆයර්වෝලය එන සියලු සම්බන්ධතා අවහිර කරයි. System Settings › Network › Firewall › Options හි “Block all incoming connections” ක්‍රියාවිරහිත කර, “නැවත පරීක්ෂා කරන්න” තෝරන්න.",
   "Transport": "ප්‍රවාහනය",
   "Round-trip time": "Round-trip time",
   "Identity could not be verified": "අනන්‍යතාවය තහවුරු කළ නොහැකි විය",
@@ -4862,4 +4864,7 @@
   "Phones and tablets": "දුරකථන සහ ටැබ්ලට්",
   "May open a terminal on this computer": "මෙම පරිගණකයේ ටර්මිනලයක් විවෘත කළ හැක",
   "In TwinDesk on the phone, open Terminal. This computer asks once whether it may.": "දුරකථනයේ TwinDesk තුළ ටර්මිනලය විවෘත කරන්න. ඊට ඉඩ තිබේදැයි මෙම පරිගණකය එක් වරක් විමසයි.",
+  "Some of TwinDesk’s files are missing or can’t be read.": "TwinDesk හි සමහර ගොනු නැත, නැතහොත් කියවිය නොහැක.",
+  "Quit TwinDesk, then open TwinDesk Portable again to restore its files.": "එහි ගොනු ප්‍රතිසාධනය කිරීමට TwinDesk වසා, TwinDesk Portable නැවත විවෘත කරන්න.",
+  "Install TwinDesk again to restore its files.": "එහි ගොනු ප්‍රතිසාධනය කිරීමට TwinDesk නැවත ස්ථාපනය කරන්න.",
 });

@@ -536,6 +536,8 @@
   "Done": "完成",
   "Don’t skip": "取消跳过",
   "Connection troubleshooter": "连接故障排除",
+  "The macOS firewall blocks incoming connections to TwinDesk. In System Settings › Network › Firewall › Options, set twindesk-engine to “Allow incoming connections”, then select Check again.": "macOS 防火墙阻止了到 TwinDesk 的传入连接。请在“系统设置”›“网络”›“防火墙”›“选项”中将 twindesk-engine 设为“允许传入连接”，然后选择“重新检查”。",
+  "The macOS firewall blocks all incoming connections. In System Settings › Network › Firewall › Options, turn off “Block all incoming connections”, then select Check again.": "macOS 防火墙阻止了所有传入连接。请在“系统设置”›“网络”›“防火墙”›“选项”中关闭“阻止所有传入连接”，然后选择“重新检查”。",
   "Transport": "连接方式",
   "Round-trip time": "往返延迟",
   "Identity could not be verified": "无法验证电脑身份",
@@ -4865,4 +4867,7 @@
   "Phones and tablets": "手机和平板电脑",
   "May open a terminal on this computer": "可以打开此电脑的终端",
   "In TwinDesk on the phone, open Terminal. This computer asks once whether it may.": "在手机的 TwinDesk 中打开“终端”。此电脑会询问一次是否允许。",
+  "Some of TwinDesk’s files are missing or can’t be read.": "TwinDesk 的部分文件缺失或无法读取。",
+  "Quit TwinDesk, then open TwinDesk Portable again to restore its files.": "请退出 TwinDesk，然后重新打开 TwinDesk 便携版以恢复文件。",
+  "Install TwinDesk again to restore its files.": "请重新安装 TwinDesk 以恢复文件。",
 });

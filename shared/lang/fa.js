@@ -535,6 +535,8 @@
   "Done": "انجام شد",
   "Don’t skip": "رد نشود",
   "Connection troubleshooter": "عیب‌یاب اتصال",
+  "The macOS firewall blocks incoming connections to TwinDesk. In System Settings › Network › Firewall › Options, set twindesk-engine to “Allow incoming connections”, then select Check again.": "دیوار آتش macOS اتصال‌های ورودی به TwinDesk را مسدود می‌کند. در تنظیمات سیستم › شبکه › دیوار آتش › گزینه‌ها، twindesk-engine را روی «اجازه به اتصال‌های ورودی» بگذارید، سپس «بررسی مجدد» را انتخاب کنید.",
+  "The macOS firewall blocks all incoming connections. In System Settings › Network › Firewall › Options, turn off “Block all incoming connections”, then select Check again.": "دیوار آتش macOS همهٔ اتصال‌های ورودی را مسدود می‌کند. در تنظیمات سیستم › شبکه › دیوار آتش › گزینه‌ها، «مسدود کردن همهٔ اتصال‌های ورودی» را خاموش کنید، سپس «بررسی مجدد» را انتخاب کنید.",
   "Transport": "انتقال",
   "Round-trip time": "زمان رفت‌وبرگشت",
   "Identity could not be verified": "هویت تایید نشد",
@@ -5296,4 +5298,7 @@
   "Phones and tablets": "تلفن‌ها و تبلت‌ها",
   "May open a terminal on this computer": "می‌تواند در این رایانه ترمینال باز کند",
   "In TwinDesk on the phone, open Terminal. This computer asks once whether it may.": "در TwinDesk روی تلفن، ترمینال را باز کنید. این رایانه یک بار می‌پرسد که آیا مجاز است.",
+  "Some of TwinDesk’s files are missing or can’t be read.": "برخی از فایل‌های TwinDesk وجود ندارند یا خوانده نمی‌شوند.",
+  "Quit TwinDesk, then open TwinDesk Portable again to restore its files.": "از TwinDesk خارج شوید، سپس TwinDesk Portable را دوباره باز کنید تا فایل‌هایش بازیابی شوند.",
+  "Install TwinDesk again to restore its files.": "TwinDesk را دوباره نصب کنید تا فایل‌هایش بازیابی شوند.",
 });

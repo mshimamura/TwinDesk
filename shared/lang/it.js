@@ -536,6 +536,8 @@
   "Done": "Fatto",
   "Don’t skip": "Non saltare",
   "Connection troubleshooter": "Risoluzione problemi di connessione",
+  "The macOS firewall blocks incoming connections to TwinDesk. In System Settings › Network › Firewall › Options, set twindesk-engine to “Allow incoming connections”, then select Check again.": "Il firewall di macOS blocca le connessioni in entrata verso TwinDesk. In Impostazioni di Sistema › Rete › Firewall › Opzioni, imposta twindesk-engine su “Consenti connessioni in entrata”, poi seleziona “Controlla di nuovo”.",
+  "The macOS firewall blocks all incoming connections. In System Settings › Network › Firewall › Options, turn off “Block all incoming connections”, then select Check again.": "Il firewall di macOS blocca tutte le connessioni in entrata. In Impostazioni di Sistema › Rete › Firewall › Opzioni, disattiva “Blocca tutte le connessioni in entrata”, poi seleziona “Controlla di nuovo”.",
   "Transport": "Trasporto",
   "Round-trip time": "Tempo di andata e ritorno",
   "Identity could not be verified": "Identità non verificata",
@@ -4864,4 +4866,7 @@
   "Phones and tablets": "Telefoni e tablet",
   "May open a terminal on this computer": "Può aprire un terminale su questo computer",
   "In TwinDesk on the phone, open Terminal. This computer asks once whether it may.": "In TwinDesk sul telefono apri Terminale. Questo computer chiede una volta se può farlo.",
+  "Some of TwinDesk’s files are missing or can’t be read.": "Alcuni file di TwinDesk mancano o non possono essere letti.",
+  "Quit TwinDesk, then open TwinDesk Portable again to restore its files.": "Esci da TwinDesk, poi riapri TwinDesk Portable per ripristinare i file.",
+  "Install TwinDesk again to restore its files.": "Reinstalla TwinDesk per ripristinare i file.",
 });

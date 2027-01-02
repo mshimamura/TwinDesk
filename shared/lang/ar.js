@@ -535,6 +535,8 @@
   "Done": "تم",
   "Don’t skip": "عدم التخطي",
   "Connection troubleshooter": "مستكشف أخطاء الاتصال",
+  "The macOS firewall blocks incoming connections to TwinDesk. In System Settings › Network › Firewall › Options, set twindesk-engine to “Allow incoming connections”, then select Check again.": "يحظر جدار حماية macOS الاتصالات الواردة إلى TwinDesk. في إعدادات النظام › الشبكة › جدار الحماية › الخيارات، اضبط twindesk-engine على «السماح بالاتصالات الواردة»، ثم اختر «التحقق مرة أخرى».",
+  "The macOS firewall blocks all incoming connections. In System Settings › Network › Firewall › Options, turn off “Block all incoming connections”, then select Check again.": "يحظر جدار حماية macOS كل الاتصالات الواردة. في إعدادات النظام › الشبكة › جدار الحماية › الخيارات، أوقف «حظر كل الاتصالات الواردة»، ثم اختر «التحقق مرة أخرى».",
   "Transport": "النقل",
   "Round-trip time": "زمن الذهاب والعودة",
   "Identity could not be verified": "الهوية غير متحقَّق منها",
@@ -5296,4 +5298,7 @@
   "Phones and tablets": "الهواتف والأجهزة اللوحية",
   "May open a terminal on this computer": "يمكنه فتح طرفية على هذا الكمبيوتر",
   "In TwinDesk on the phone, open Terminal. This computer asks once whether it may.": "في TwinDesk على الهاتف، افتح الطرفية. يسأل هذا الكمبيوتر مرة واحدة إن كان ذلك مسموحًا.",
+  "Some of TwinDesk’s files are missing or can’t be read.": "بعض ملفات TwinDesk مفقودة أو لا يمكن قراءتها.",
+  "Quit TwinDesk, then open TwinDesk Portable again to restore its files.": "أغلق TwinDesk، ثم افتح TwinDesk Portable مرة أخرى لاستعادة ملفاته.",
+  "Install TwinDesk again to restore its files.": "ثبّت TwinDesk مرة أخرى لاستعادة ملفاته.",
 });

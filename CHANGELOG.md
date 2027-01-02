@@ -9,6 +9,19 @@ switches on only when both sides have it ([how that's decided](docs/capabilities
 Numbers like (#143) are [issues and pull requests](https://github.com/InukaAsith/TwinDesk/issues).
 Everyone who sent code, reported a problem or tested is thanked under their version.
 
+## 4.0.2
+
+- **Windows:** a file dragged here from another computer and dropped no longer ends TwinDesk, and lands in the folder under the pointer (#1039).
+- **Windows:** the other computer's pointer no longer trails the hand (#1045, #1046 by [@hasanmostafa0103](https://github.com/hasanmostafa0103)).
+- **Windows:** the other computer's microphone goes into the virtual cable again, and doesn't come back to it (#1049, #1050 by [@hasanmostafa0103](https://github.com/hasanmostafa0103)).
+- **Windows:** the *Send to* and the app shortcuts are made again (#1047, #1048 by [@hasanmostafa0103](https://github.com/hasanmostafa0103)).
+- **Windows, Full KVM:** an older TwinDesk put back over 4 works on UAC prompts and the lock screen (#1051, #1052 by [@hasanmostafa0103](https://github.com/hasanmostafa0103)).
+- **Mac:** the troubleshooter says when the macOS firewall blocks TwinDesk (#1042, #1053 by [@bercedev](https://github.com/bercedev)).
+- **Android:** after a dropped or refused connection there's one try at a time, and *Connecting…* stays meanwhile (#1043).
+- **Linux:** the .deb installs `pactl`, which the TwinDesk Microphone needs, and the Microphone card says when it's missing (#1031, #1032 by [@Alamgir-Office](https://github.com/Alamgir-Office)).
+- **Remote:** text from an input method, as Chinese or Japanese, goes once, when it's done (#464, #1041 by [@bercedev](https://github.com/bercedev)).
+- **Everywhere:** TwinDesk says it when its own files are missing (#1007, #1044 by [@bercedev](https://github.com/bercedev)).
+
 ## 4.0.1
 
 - **Mac:** TwinDesk no longer crashes when the display turns off, the Mac sleeps or it's locked (#1034, #1035 by [@bercedev](https://github.com/bercedev)).

@@ -536,6 +536,8 @@
   "Done": "完成",
   "Don’t skip": "取消跳過",
   "Connection troubleshooter": "連線故障排除",
+  "The macOS firewall blocks incoming connections to TwinDesk. In System Settings › Network › Firewall › Options, set twindesk-engine to “Allow incoming connections”, then select Check again.": "macOS 防火牆阻擋了連到 TwinDesk 的傳入連線。請在「系統設定」›「網路」›「防火牆」›「選項」中將 twindesk-engine 設為「允許傳入連線」，然後選擇「重新檢查」。",
+  "The macOS firewall blocks all incoming connections. In System Settings › Network › Firewall › Options, turn off “Block all incoming connections”, then select Check again.": "macOS 防火牆阻擋了所有傳入連線。請在「系統設定」›「網路」›「防火牆」›「選項」中關閉「阻擋所有傳入連線」，然後選擇「重新檢查」。",
   "Transport": "連線方式",
   "Round-trip time": "往返延遲",
   "Identity could not be verified": "無法驗證電腦身分",
@@ -4863,4 +4865,7 @@
   "Phones and tablets": "手機和平板電腦",
   "May open a terminal on this computer": "可以開啟此電腦的終端機",
   "In TwinDesk on the phone, open Terminal. This computer asks once whether it may.": "在手機的 TwinDesk 中開啟「終端機」。此電腦會詢問一次是否允許。",
+  "Some of TwinDesk’s files are missing or can’t be read.": "TwinDesk 的部分檔案遺失或無法讀取。",
+  "Quit TwinDesk, then open TwinDesk Portable again to restore its files.": "請結束 TwinDesk，然後重新開啟 TwinDesk 可攜版以還原檔案。",
+  "Install TwinDesk again to restore its files.": "請重新安裝 TwinDesk 以還原檔案。",
 });

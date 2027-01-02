@@ -64,7 +64,7 @@ struct SettingsView: View {
                 Button { withAnimation(.easeInOut(duration: 0.2)) { part = s.id } } label: {
                     HStack(spacing: 14) {
                         Image(systemName: s.symbol).font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
-                            .frame(width: 34, height: 34).background(s.color.gradient, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                            .frame(width: 34, height: 34).background(LinearGradient(colors: [s.color, s.color.opacity(0.65)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 9, style: .continuous)) // Color.gradient is iOS 16
                         VStack(alignment: .leading, spacing: 1) {
                             Text(s.title).font(.body.weight(.semibold)).foregroundStyle(TDColor.text)
                             Text(s.detail).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.leading)

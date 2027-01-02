@@ -103,7 +103,44 @@ function offersTheRightWayOut() {
   assert.equal(windows.level('Network'), 'ok');
 }
 
+function macFirewall() {
+  const mac = mount('mac');
+  mac.update({ firewall: { ok: false } });
+  assert.equal(mac.visible('Firewall'), true, 'a blocked engine is diagnosed without a connected peer');
+  assert.equal(mac.level('Firewall'), 'bad');
+  assert.match(mac.hint('Firewall'), /blocks incoming connections to TwinDesk.*Network › Firewall › Options.*twindesk-engine.*Allow incoming connections.*Check again/);
+  mac.update({ firewall: { ok: false, blockAll: true } });
+  assert.match(mac.hint('Firewall'), /blocks all incoming connections.*Network › Firewall › Options.*Block all incoming connections.*Check again/);
+  for (const firewall of [undefined, { ok: null }, { ok: true }, { checking: true, ok: false }]) {
+    mac.update({ firewall });
+    assert.equal(mac.visible('Firewall'), false);
+  }
+}
+
+function checksAgainOnBothMacPreloads() {
+  for (const file of ['mac/preload-control.js', 'mac/mesh/preload-control.js']) {
+    const sent = [], buttons = {};
+    const UI = {
+      el: () => ({ dataset: {}, addEventListener() {}, showModal() {} }),
+      button: (label, click) => (buttons[label] = { click }), row() {}, card() {}, lineIcon() {},
+    };
+    const electron = {
+      contextBridge: { exposeInMainWorld: (_, api) => { UI.api = api; } },
+      ipcRenderer: { send: name => sent.push(name) },
+    };
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../..', file), 'utf8'), {
+      require: name => { assert.equal(name, 'electron'); return electron; },
+    });
+    vm.runInNewContext(script, { UI, window: { I18n: { t: key => key } }, document: { body: { append() {} } }, setTimeout: fn => fn() });
+    UI.connectionDoctor('mac').show();
+    buttons['Check again'].click();
+    assert.deepEqual(sent, ['checkFirewall', 'refreshDiscovery'], file);
+  }
+}
+
 showsObservedPlatformState();
 offersTheRightWayOut();
 refusesUnobservedAndUnselectedFacts();
+macFirewall();
+checksAgainOnBothMacPreloads();
 console.log('connection doctor: observed desktop state and selected-peer scoping passed');

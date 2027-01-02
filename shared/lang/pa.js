@@ -536,6 +536,8 @@
   "Done": "ਹੋ ਗਿਆ",
   "Don’t skip": "ਛੱਡੋ ਨਾ",
   "Connection troubleshooter": "ਕਨੈਕਸ਼ਨ ਦੀ ਸਮੱਸਿਆ ਲੱਭੋ",
+  "The macOS firewall blocks incoming connections to TwinDesk. In System Settings › Network › Firewall › Options, set twindesk-engine to “Allow incoming connections”, then select Check again.": "macOS ਫਾਇਰਵਾਲ TwinDesk ਵੱਲ ਆਉਣ ਵਾਲੇ ਕਨੈਕਸ਼ਨਾਂ ਨੂੰ ਰੋਕਦੀ ਹੈ। System Settings › Network › Firewall › Options ਵਿੱਚ twindesk-engine ਨੂੰ “Allow incoming connections” ’ਤੇ ਸੈੱਟ ਕਰੋ, ਫਿਰ “ਦੁਬਾਰਾ ਜਾਂਚੋ” ਚੁਣੋ।",
+  "The macOS firewall blocks all incoming connections. In System Settings › Network › Firewall › Options, turn off “Block all incoming connections”, then select Check again.": "macOS ਫਾਇਰਵਾਲ ਸਾਰੇ ਆਉਣ ਵਾਲੇ ਕਨੈਕਸ਼ਨਾਂ ਨੂੰ ਰੋਕਦੀ ਹੈ। System Settings › Network › Firewall › Options ਵਿੱਚ “Block all incoming connections” ਬੰਦ ਕਰੋ, ਫਿਰ “ਦੁਬਾਰਾ ਜਾਂਚੋ” ਚੁਣੋ।",
   "Transport": "ਟ੍ਰਾਂਸਪੋਰਟ",
   "Round-trip time": "ਆਉਣ-ਜਾਣ ਦਾ ਸਮਾਂ",
   "Identity could not be verified": "ਪਛਾਣ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋਈ",
@@ -4862,4 +4864,7 @@
   "Phones and tablets": "ਫ਼ੋਨ ਅਤੇ ਟੈਬਲੈੱਟ",
   "May open a terminal on this computer": "ਇਸ ਕੰਪਿਊਟਰ ’ਤੇ ਟਰਮੀਨਲ ਖੋਲ੍ਹ ਸਕਦਾ ਹੈ",
   "In TwinDesk on the phone, open Terminal. This computer asks once whether it may.": "ਫ਼ੋਨ ’ਤੇ TwinDesk ਵਿੱਚ ਟਰਮੀਨਲ ਖੋਲ੍ਹੋ। ਇਹ ਕੰਪਿਊਟਰ ਇੱਕ ਵਾਰ ਪੁੱਛਦਾ ਹੈ ਕਿ ਕੀ ਇਜਾਜ਼ਤ ਹੈ।",
+  "Some of TwinDesk’s files are missing or can’t be read.": "TwinDesk ਦੀਆਂ ਕੁਝ ਫ਼ਾਈਲਾਂ ਗੁੰਮ ਹਨ ਜਾਂ ਪੜ੍ਹੀਆਂ ਨਹੀਂ ਜਾ ਸਕਦੀਆਂ।",
+  "Quit TwinDesk, then open TwinDesk Portable again to restore its files.": "ਫ਼ਾਈਲਾਂ ਮੁੜ ਬਹਾਲ ਕਰਨ ਲਈ TwinDesk ਬੰਦ ਕਰੋ, ਫਿਰ TwinDesk Portable ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ।",
+  "Install TwinDesk again to restore its files.": "ਫ਼ਾਈਲਾਂ ਮੁੜ ਬਹਾਲ ਕਰਨ ਲਈ TwinDesk ਦੁਬਾਰਾ ਇੰਸਟਾਲ ਕਰੋ।",
 });

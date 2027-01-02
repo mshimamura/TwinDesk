@@ -536,6 +536,8 @@
   "Done": "완료",
   "Don’t skip": "건너뛰지 않기",
   "Connection troubleshooter": "연결 문제 해결사",
+  "The macOS firewall blocks incoming connections to TwinDesk. In System Settings › Network › Firewall › Options, set twindesk-engine to “Allow incoming connections”, then select Check again.": "macOS 방화벽이 TwinDesk로 들어오는 연결을 차단하고 있습니다. 시스템 설정 › 네트워크 › 방화벽 › 옵션에서 twindesk-engine을 ‘들어오는 연결 허용’으로 설정한 다음 ‘다시 확인’을(를) 선택하세요.",
+  "The macOS firewall blocks all incoming connections. In System Settings › Network › Firewall › Options, turn off “Block all incoming connections”, then select Check again.": "macOS 방화벽이 들어오는 모든 연결을 차단하고 있습니다. 시스템 설정 › 네트워크 › 방화벽 › 옵션에서 ‘들어오는 모든 연결 차단’을 끈 다음 ‘다시 확인’을(를) 선택하세요.",
   "Transport": "전송 방식",
   "Round-trip time": "왕복 시간",
   "Identity could not be verified": "신원이 확인되지 않음",
@@ -5271,4 +5273,7 @@
   "Phones and tablets": "휴대폰 및 태블릿",
   "May open a terminal on this computer": "이 컴퓨터의 터미널을 열 수 있음",
   "In TwinDesk on the phone, open Terminal. This computer asks once whether it may.": "휴대폰의 TwinDesk에서 터미널을 여세요. 이 컴퓨터가 허용 여부를 한 번 묻습니다.",
+  "Some of TwinDesk’s files are missing or can’t be read.": "TwinDesk의 일부 파일이 없거나 읽을 수 없습니다.",
+  "Quit TwinDesk, then open TwinDesk Portable again to restore its files.": "TwinDesk를 종료한 다음 TwinDesk Portable을 다시 열어 파일을 복원하세요.",
+  "Install TwinDesk again to restore its files.": "TwinDesk를 다시 설치하여 파일을 복원하세요.",
 });

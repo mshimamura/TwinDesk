@@ -536,6 +536,8 @@
   "Done": "Bitti",
   "Don’t skip": "Atlama",
   "Connection troubleshooter": "Bağlantı sorun giderici",
+  "The macOS firewall blocks incoming connections to TwinDesk. In System Settings › Network › Firewall › Options, set twindesk-engine to “Allow incoming connections”, then select Check again.": "macOS güvenlik duvarı TwinDesk’e gelen bağlantıları engelliyor. Sistem Ayarları › Ağ › Güvenlik Duvarı › Seçenekler bölümünde twindesk-engine için gelen bağlantılara izin verin, ardından “Tekrar kontrol et” seçeneğini seçin.",
+  "The macOS firewall blocks all incoming connections. In System Settings › Network › Firewall › Options, turn off “Block all incoming connections”, then select Check again.": "macOS güvenlik duvarı gelen tüm bağlantıları engelliyor. Sistem Ayarları › Ağ › Güvenlik Duvarı › Seçenekler bölümünde “Gelen tüm bağlantıları engelle” seçeneğini kapatın, ardından “Tekrar kontrol et” seçeneğini seçin.",
   "Transport": "Bağlantı türü",
   "Round-trip time": "Gidiş dönüş süresi",
   "Identity could not be verified": "Bilgisayarın kimliği doğrulanamadı",
@@ -4864,4 +4866,7 @@
   "Phones and tablets": "Telefonlar ve tabletler",
   "May open a terminal on this computer": "Bu bilgisayarda terminal açabilir",
   "In TwinDesk on the phone, open Terminal. This computer asks once whether it may.": "Telefondaki TwinDesk’te Terminal’i açın. Bu bilgisayar izin olup olmadığını bir kez sorar.",
+  "Some of TwinDesk’s files are missing or can’t be read.": "TwinDesk’in bazı dosyaları eksik veya okunamıyor.",
+  "Quit TwinDesk, then open TwinDesk Portable again to restore its files.": "Dosyaları geri yüklemek için TwinDesk’ten çıkın ve TwinDesk Portable’ı yeniden açın.",
+  "Install TwinDesk again to restore its files.": "Dosyaları geri yüklemek için TwinDesk’i yeniden yükleyin.",
 });
