@@ -29,12 +29,13 @@ const CAPS = {
   flick: { label: 'Change the animation shown when files are dragged or flicked to another device, with their names and small pictures', since: '3.6.0' },
   screen: { label: 'See this computer’s screen, once you allow it', since: '3.5.0', ask: true }, // ask: nothing of it before the person says yes
   input: { label: 'Use this computer’s mouse and keyboard, once you allow it', since: '3.5.2', ask: true },
+  trackpad: { label: 'Use the edges of this computer’s trackpad as sliders', since: '4.0.0' },
   net: { label: 'Access the local network or the internet', listed: true },
   exec: { label: 'Run programs on this computer', listed: true },
 };
 const PLATFORMS = ['mac', 'win', 'linux'];
 // What a page on a phone may use there, once its manifest names it (phone.uses).
-const PHONE_USES = ['notify', 'voice', 'motion', 'clipboard', 'share', 'open'];
+const PHONE_USES = ['notify', 'voice', 'record', 'motion', 'clipboard', 'share', 'open'];
 const T = { HI: 'plugin.hi', MSG: 'plugin', PHONE: 'plugin.ph' };
 const MAX_MSG = 256 * 1024; // a plugin message's JSON
 

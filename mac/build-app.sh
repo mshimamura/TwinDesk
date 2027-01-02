@@ -34,6 +34,7 @@ sh scripts/fetch-adb.sh
 rm -rf "$STAGE" && mkdir -p "$STAGE/mac" "$STAGE/shared" "$STAGE/mac-helper/.build/release" "$STAGE/node_modules"
 rsync -a --exclude node_modules --exclude dist --exclude dev --exclude test --exclude dmg --exclude build-app.sh --exclude build-dmg.sh --exclude scripts/signing-identity.sh --exclude entitlements.plist ./ "$STAGE/mac/"
 cp "$ROOT"/shared/*.js "$ROOT"/shared/*.css "$ROOT"/shared/*.html "$ROOT"/shared/*.webp "$STAGE/shared/"
+cp -R "$ROOT/shared/ui" "$STAGE/shared/" # the windows' scripts and styles
 cp -R "$ROOT/shared/lang" "$STAGE/shared/"
 cp -R "$ROOT/shared/gi" "$STAGE/shared/" # the pages' icons
 # TwinDesk Web (shared/web/webwire.js): its server, the page (web/, without the Shortcuts sources) and
@@ -94,6 +95,19 @@ EOF
 
 APP="dist/TwinDesk-darwin-$ARCH/TwinDesk.app"
 cp -R locales/zh-Hans.lproj locales/zh-Hant.lproj locales/ru.lproj locales/tr.lproj locales/pt-BR.lproj locales/de.lproj locales/es.lproj locales/he.lproj locales/pl.lproj locales/pa.lproj locales/it.lproj locales/uk.lproj locales/fr.lproj locales/ar.lproj locales/fa.lproj "$APP/Contents/Resources/"
+# macOS 26 and later: the same icon in layers, its pointer in the system's own Liquid Glass (mac/TwinDesk.icon, needs Xcode 26).
+# Without it, and on older macOS, the drawn one above.
+rm -rf dist/icon && mkdir -p dist/icon
+if xcrun actool TwinDesk.icon --compile dist/icon --app-icon TwinDesk --output-partial-info-plist dist/icon/partial.plist \
+  --platform macosx --target-device mac --minimum-deployment-target 26.0 --errors --warnings > dist/icon/log.txt 2>&1 && [ -f dist/icon/Assets.car ]; then
+  cp dist/icon/Assets.car "$APP/Contents/Resources/Assets.car"
+  /usr/libexec/PlistBuddy -c "Delete :CFBundleIconName" "$APP/Contents/Info.plist" 2>/dev/null || true
+  /usr/libexec/PlistBuddy -c "Add :CFBundleIconName string TwinDesk" "$APP/Contents/Info.plist"
+  echo "Icon: Liquid Glass (Assets.car)"
+else
+  echo "::warning::Icon: no Liquid Glass one (actool)"; cat dist/icon/log.txt
+fi
+rm -rf dist/icon
 rm -rf dist/TwinDesk.app && mv "$APP" dist/ && rm -rf "dist/TwinDesk-darwin-$ARCH" "$STAGE" dist/extra.plist
 # The Share menu extension (mac-helper/Sources/macshare-share), sandboxed as macOS requires.
 APPEX=dist/TwinDesk.app/Contents/PlugIns/MacShareShare.appex

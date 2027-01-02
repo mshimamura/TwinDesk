@@ -86,6 +86,8 @@ and start only when the other side answers.
 | `drive.folders {v: 1, list}` | from a phone: it can keep these folders in sync | without `v`, a phone's list is ignored |
 | `drive.folders {list}` (after `drive.hello`) | Shared folders, each with its own devices ([drive.md](drive.md)) | an older app never sends it and is never sent a folder's `f` messages; only the main folder syncs with it |
 | `audio.outs {outs, route, lat}` (receiver to sender, while the sender's sound plays there) | Audio › the mixer: the receiver's speakers, the route it keeps for that sender and the delay heard (`shared/sound-route.js`) | an older receiver never sends it: the sender's mixer shows that computer with no speakers to pick, and its sound plays on its default speaker, as before |
+| `audio.offer`'s `lane {port, key, ms}`, `audio.ice {lane}`, `audio.answer {lane: true}` | the sound lane ([protocol.md](protocol.md)) | an older receiver takes the `sdp` beside it; an older sender offers none: WebRTC |
+| `phone.sound.lane {port, key, ms}` (phone to computer), `{port}` (back) | the phone's sound by the sound lane | an older side ignores it: `phone.sound` over the session |
 | `audio.route {outs?, sync?}` (sender to receiver) | Audio › the mixer: the sender's pick of the receiver's speakers, and Keep speakers in sync (ms) | an older receiver ignores it |
 | `mesh.ask` (phone to computer) | The mesh's computers, read only, on the phone's Overview › Computers (`shared/mesh-view.js`, `MeshMgr.kt`, `MeshMgr.swift`): `mesh.view {me, devices}` back | an older computer ignores it, so the phone shows no Computers card; an older phone's `mesh.do` gets `mesh.done {ok: false, why: off}` |
 | `unlock.hi {key}` (phone or computer to a Full KVM computer, at every welcome) | Biometric unlock ([full-kvm.md](full-kvm.md)): the key it holds there. The computer answers `unlock.state {on, set, locked, name, key?, off?}`; then `unlock.want` / `unlock.ask` / `unlock.sign` / `unlock.no` / `unlock.done` / `unlock.end`, and Add device's `unlock.enroll` / `unlock.key` / `unlock.saved`, `unlock.forget` | an older computer ignores it: no Unlock on the device; an older device never sends it, so the Full KVM tab can't add it |
@@ -178,7 +180,7 @@ General › Network for TwinDesk (`net.iface`, the order of this computer's own 
 
 ## Per-device pages
 
-Pages are chosen by the kind of device in session (`shared/ui-kinds.js`): `computer`, `android`,
+Pages are chosen by the kind of device in session (`shared/ui/ui-kinds.js`): `computer`, `android`,
 `ios` or `tv`, plus TwinDesk Web's own pages. A TV (`caps: ['tv']` in `phone.info`) gets its own
 Overview, and of the pages without a `for` only `TV_PAGES`: Share screen, Audio, File Sharing,
 Cursor, Keyboard and this computer's own settings. A page lists the kinds it's for: Calls, Messages and Mount are

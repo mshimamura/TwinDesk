@@ -6,7 +6,7 @@
 //
 // Arrange: the pages in the order the person likes, and how many are tabs (the rest under More,
 // the iPad's sidebar in the same order). General and About stay last. From More's Edit, or
-// General › Page order. As the computers' Arrange (shared/ui-arrange.js) and Android's: one layout
+// General › Page order. As the computers' Arrange (shared/ui/ui-arrange.js) and Android's: one layout
 // per kind of device connected, and one for nothing connected, picked at the top. They stay on this device; nothing is synced.
 import SwiftUI
 
@@ -31,7 +31,7 @@ enum NavOrder {
         if fixed.contains(p) || !Modules.isOn(p, Core.shared.store) { return false }
         let mine = Core.shared.ancs.known && !Device.isPad // Phone and Messages: this iPhone's, once a computer has them
         if kind == "computer" { return mine || p != .messages && p != .phone }
-        if kind == none { return (mine || p != .messages && p != .phone) && p != .deck && p != .plugins }
+        if kind == none { return (mine || p != .messages && p != .phone) && p != .deck && p != .terminal && p != .plugins }
         let peer = Core.shared.peer
         if kind == now { return peerShows(p, peer) }
         let caps: Set<String> = kind == "tv" ? ["tv", "trackpad"] : Peer.defaultCaps(kind)
@@ -128,7 +128,7 @@ extension Page {
     // Shown now: with a phone, only what it and this one can do; Messages only then; the Deck while offered.
     func shown(_ core: Core) -> Bool {
         Modules.isOn(self, core.store) && // General › Modules (ActivityView.swift)
-            (core.peerMode ? peerShows(self, core.peer) : (self != .messages && self != .phone || core.ancs.known && !Device.isPad) && (self != .deck || core.deck.offered) && (self != .plugins || !core.pluginPages.pages.isEmpty))
+            (core.peerMode ? peerShows(self, core.peer) : (self != .messages && self != .phone || core.ancs.known && !Device.isPad) && (self != .deck || core.deck.offered) && (self != .terminal || core.term.offered) && (self != .plugins || !core.pluginPages.pages.isEmpty))
     }
 }
 

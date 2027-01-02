@@ -450,6 +450,7 @@
     else if (stored.creds && stored.creds.id) S.creds = stored.creds;
     S.pc = stored.pc || null;
     S.pairCode = (h.get('pair') || '').replace(/\D/g, '').slice(0, 6);
+    if (h.get('go') === 'screen') S.toScreen = true; // Share screen › Share to a browser: the screen opens at once
     S.pairQk = (h.get('qk') || '').replace(/[^0-9a-f]/g, '').slice(0, 64); // the QR code's key with it
   }
 
@@ -617,7 +618,7 @@
         S.link = m.link || '';
         S.conn = 'online';
         keepCreds();
-        toast(tr('Paired with {name}', { name: m.pc.name }));
+        if (!S.toScreen) toast(tr('Paired with {name}', { name: m.pc.name }));
         haptic();
         frame();
         go('overview');
@@ -631,10 +632,13 @@
         keepCreds();
         frame();
         break;
-      case 'unknown': return dropCreds(tr('This device is no longer paired with the computer. Pair again to reconnect.'));
+      case 'unknown':
+        if (S.toScreen && S.pairCode) { S.creds = null; return pair(S.pairCode); } // removed on the computer once: the code it scanned lets it in again
+        return dropCreds(tr('This device is no longer paired with the computer. Pair again to reconnect.'));
       case 'forgotten': return dropCreds(tr('This device was removed on the computer.'));
       case 'disconnected': S.paused = 'computer'; break;
       case 'bad-code':
+        straight();
         S.pairErr = m.why === 'off' ? tr('TwinDesk Web is turned off on that computer.') : m.wait ? tr('Too many attempts. Try again in {seconds} seconds.', { seconds: m.wait }) : tr('Incorrect code. Check the code in TwinDesk › TwinDesk Web on the computer.');
         renderPage();
         break;
@@ -740,6 +744,7 @@
       syncPush();
       takeShared();
       setTimeout(probeCable, 500);
+      if (S.toScreen) { straight(); pendingGo = null; openViewer(); }
       if (pendingGo) { const g = pendingGo; pendingGo = null; goTo(g); }
       paintMedia();
     }
@@ -1115,6 +1120,7 @@
       if (host && host !== here && u.host !== location.host) return location.assign(u.href); // another computer
       S.pairCode = code;
       S.pairQk = (h.get('qk') || '').replace(/[^0-9a-f]/g, '').slice(0, 64);
+      if (h.get('go') === 'screen') S.toScreen = true;
       input.value = code;
       paint();
       submit();
@@ -1157,13 +1163,13 @@
   // the app then opens with this pairing code (the manifest's start_url). Elsewhere the installed app
   // shares the browser's storage: Install is offered, pairing goes on either way.
   const HOLD_KEY = 'twindesk.web.pairHere';
-  const holdForInstall = () => ME.apple && !STANDALONE && !S.creds && sessionStorage.getItem(HOLD_KEY) !== '1';
+  const holdForInstall = () => !S.toScreen && ME.apple && !STANDALONE && !S.creds && sessionStorage.getItem(HOLD_KEY) !== '1';
   function pendingFrag() {
     const h = new URLSearchParams();
     if (S.pairCode) h.set('pair', S.pairCode);
     if (S.pairCode && S.pairQk) h.set('qk', S.pairQk);
     const q = hashParams();
-    for (const k of ['h', 'p', 'hop']) if (q.get(k)) h.set(k, q.get(k));
+    for (const k of ['h', 'p', 'hop', 'go']) if (q.get(k)) h.set(k, q.get(k));
     return h.toString();
   }
   // Paired on the plain page: the dashboard offers the secure one (the steps are on Connection).
@@ -2814,10 +2820,10 @@
         body.replaceChildren(
           warn,
           el('div', { class: 'sc-grid' }, [
-            sc('clipboard', PAGE.clipboard.c, tr('Copy from computer'), tr('Copy from computer'), tr('Copies {name}’s clipboard to this {device}', { name: pcName(), device: ME.kind }), tr('Tip: assign it to Back Tap in Settings › Accessibility › Touch › Back Tap.'), U('/api/clip')),
-            sc('up', PAGE.files.c, tr('Send clipboard'), tr('Send clipboard'), tr('Copies this {device}’s clipboard to {name}', { device: ME.kind, name: pcName() }), tr('Tip: assign it to a triple Back Tap.'), U('/api/clip')),
-            sc('share', PAGE.drop.c, tr('Send to computer'), tr('Send to computer'), tr('Sends photos and files from the share sheet'), tr('Files are saved to {name}’s Downloads folder.', { name: pcName() }), U('/api/up')),
-            sc('link', PAGE.send.c, tr('Send to Drop'), tr('Send to Drop'), tr('Sends links and text from the share sheet'), '', U('/api/drop')),
+            sc('clipboard', PAGE.clipboard.c, 'Copy from computer', tr('Copy from computer'), tr('Copies {name}’s clipboard to this {device}', { name: pcName(), device: ME.kind }), tr('Tip: assign it to Back Tap in Settings › Accessibility › Touch › Back Tap.'), U('/api/clip')),
+            sc('up', PAGE.files.c, 'Send clipboard', tr('Send clipboard'), tr('Copies this {device}’s clipboard to {name}', { device: ME.kind, name: pcName() }), tr('Tip: assign it to a triple Back Tap.'), U('/api/clip')),
+            sc('share', PAGE.drop.c, 'Send to computer', tr('Send to computer'), tr('Sends photos and files from the share sheet'), tr('Files are saved to {name}’s Downloads folder.', { name: pcName() }), U('/api/up')),
+            sc('link', PAGE.send.c, 'Send to Drop', tr('Send to Drop'), tr('Sends links and text from the share sheet'), '', U('/api/drop')),
           ]),
           card(tr('How it works'), [el('ol', { class: 'steps' }, [
             el('li', { html: tr('Tap <b>Add to Shortcuts</b>. TwinDesk copies a link for this device.') }),
@@ -3317,7 +3323,7 @@
     if (m.t === 'stream.stop') { if (lpc) lpc.close(); lpc = null; return; }
     if (m.t === 'rtc.offer') {
       if (lpc) lpc.close();
-      const pc = new RTCPeerConnection({ iceServers: [] });
+      const pc = new RTCPeerConnection(m.ice || { iceServers: [] }); // m.ice: the computer's relay, over Tailscale
       lpc = pc;
       lpending = [];
       pc.ontrack = (e) => { laudio.srcObject = new MediaStream([e.track]); laudio.play().catch(() => toast(tr('Tap the audio switch again to start playback'))); };
@@ -3493,16 +3499,31 @@
     refresh('sound');
   }
 
+  // Share to a browser's code (#…&go=screen): nothing but the screen, from the scan on. This covers the page until the screen
+  // is there, or until it's known that it won't come by itself.
+  let opening = null;
+  function straight() {
+    S.toScreen = false;
+    if (opening) opening.remove();
+    opening = null;
+  }
+  function coverUp() {
+    opening = el('div', { class: 'opening', role: 'status' }, [el('i', { class: 'opening-spin' }), el('span', { text: tr('Opening the screen…') })]);
+    document.body.append(opening);
+    setTimeout(() => { if (opening) straight(); }, 15000);
+  }
+
   // ---------------------------------------------------------------- start
   (async () => {
     applyLook();
     adoptCreds();
+    if (S.toScreen) coverUp();
     if (query.get('go')) pendingGo = query.get('go');
     frame();
     // The better address is looked for alongside: the page connects at once, and moves when one answers
     // (an untrusted certificate makes the secure page's probe wait out its time).
     let moving = false;
-    upgrade().then((m) => { moving = m; }).catch(() => {});
+    if (!S.toScreen) upgrade().then((m) => { moving = m; }).catch(() => {});
     await new Promise((r) => setTimeout(r, 0));
     if (moving) return;
     loadPeers();

@@ -40,7 +40,7 @@ function made(system, extra = {}) {
 
   const { S, helper, did, c, events, control } = made('win');
   assert.deepStrictEqual(helper.asked, [], 'making it asks nothing');
-  assert.deepStrictEqual(c.can(), { sound: true, mixer: true, media: true, brightness: true, bluetooth: false, windows: true, apps: true, share: true });
+  assert.deepStrictEqual(c.can(), { sound: true, mixer: true, media: true, brightness: true, keyboard: false, bluetooth: false, windows: true, apps: true, share: true });
 
   // ---- sound ----
   assert.deepStrictEqual(await c.sound.get(), { level: 0.5, muted: false, mic: { level: 1, muted: false }, outputs: [{ id: 'a', name: 'Speakers', on: true }], inputs: [] });

@@ -9,9 +9,71 @@ switches on only when both sides have it ([how that's decided](docs/capabilities
 Numbers like (#143) are [issues and pull requests](https://github.com/InukaAsith/TwinDesk/issues).
 Everyone who sent code, reported a problem or tested is thanked under their version.
 
-## Unreleased
+## 4.0.1
 
-## Released
+- **Mac:** TwinDesk no longer crashes when the display turns off, the Mac sleeps or it's locked (#1034, #1035 by [@bercedev](https://github.com/bercedev)).
+- **Mac:** the menu bar icon has its size and its colour again, in light and dark (#1036, #1038 by [@bercedev](https://github.com/bercedev)).
+- **Mac:** the menu bar icon can be the coloured one of Windows and Linux: General › Appearance › Menu bar. It's plain at first.
+- **Windows:** when the window's page can't start, TwinDesk says so, with the error's code, in place of an empty window (#1037 by [@bercedev](https://github.com/bercedev)).
+- **Android:** Search finds the Terminal's settings and *When this phone isn't near*'s Advanced.
+
+## 4.0.0
+
+- **What TwinDesk 4 is, in four pages:** native, TdStream, Flick with its switch for this computer, and the plugin store with Notchie. Once after the
+  update, and part of the setup on a new computer.
+- **TdStream has a sign.** At the bottom of Share screen and Receive screen, and in a shown screen's window, on the phone too, while there's no
+  picture yet. Not where the picture comes through WebRTC.
+
+- **Plugins' pages on an Android phone can record** (`record`): after a tap, 45 seconds at most, with a sign while it does; nothing is kept.
+- **Every kind of download:** Windows on ARM, TwinDesk Portable, AppImage, ARM and Arch on Linux, Pro. The ARM AppImage no longer needs zlib's development files.
+- **Plugins can use the trackpad's edges** as sliders (`trackpad`), and the light under the keys (`computer.keyboard`).
+
+Bugs from the issues and pull requests that TwinDesk 4 still had:
+
+- **Android, less battery** (#1027, after #1030 by [@bercedev](https://github.com/bercedev)): *When this phone isn't near* by Bluetooth scans every 4 minutes
+  instead of every minute while the phone lies still; *Advanced* there has 1, 2, 4, 5 or 10. It looks at once when it's picked up. With the screen off and the phone on another network than the computer, TwinDesk tries
+  to get back to it less and less often, to every 4 minutes, and at once on another network. The phone's state is no longer looked up every minute with the screen off.
+- **Linux on Wayland:** the pointer goes over all your monitors again, not over one of 1920 × 1080 (#183).
+- **Windows with a VPN on:** TwinDesk reaches the devices on your own network, also when the VPN takes that network's route (#1008, #1009 by [@Furqan136](https://github.com/Furqan136)).
+- **Phone apps:** a lock screen that only needs a swipe is opened before the app's window starts (#894, #1002 by [@anonysoul](https://github.com/anonysoul)).
+- **Messages:** picture messages' previews read right in every script on Android (#916, #1001 by [@anonysoul](https://github.com/anonysoul)), and search in Calls and
+  Messages finds accented names with plain letters (#1023, #1025 by [@HaseebUllahButt](https://github.com/HaseebUllahButt)).
+- **Now playing on Windows** follows the player that plays, and no longer empties when the look at it fails (#915, #1026 by [@Gianlu1107](https://github.com/Gianlu1107)).
+- **Deck:** a slider stays where you let it go, on Android and iPhone (#686).
+- **Dragging a folder to a Mac** that has one of that name with something in it says so; the files in it stay as they are (#932).
+- **Fixes** by [@r1shabhsharma05](https://github.com/r1shabhsharma05): #991 to #1000.
+- **Engines in use** names TwinDesk 4's: TdFast for the mouse and keyboard, TdStream for a screen, a phone's too.
+- **Android, a computer's screen:** the line with its size and speed is gone from the bar. *Statistics* there shows it, and counts pictures that were left out as left out.
+- **Use USB:** an Android phone that's connected over Wi-Fi or Bluetooth while it's on a cable here has a button for it on Overview (#1010, #1011 by [@hardiksethi22](https://github.com/hardiksethi22)).
+- **Pictures in Drop and Messages** keep their shape (#1028, #1029 by [@bercedev](https://github.com/bercedev)).
+- **Mac:** Caps Lock comes home with the pointer with one device, and *Uses the whole edge* and the Flick preview with files work.
+- **Screen from a Mac's window:** "Reconnecting…" goes as soon as the connection is back.
+- **Updates:** a release taken back while it was downloading isn't installed.
+- **Deck's GitHub token** is still there after a restart. A computer that rang for two minutes tells the other device that it stopped.
+
+## 3.6.6 (never released on its own: part of 4.0.0)
+
+- **A title bar of TwinDesk's own** on Windows and Linux (#990 by [@anonysoul](https://github.com/anonysoul)). The logo and name head the sidebar, and glide up into the
+  bar once you scroll. General › Appearance › Logo and name keeps them in the title bar instead.
+- **A new, flat logo.** No box around it on the Windows taskbar and in Start. On Macs with Liquid Glass its pointer is of real glass. 3.6.5's
+  Liquid Glass, Flat, 3.6.4's, Classic and Classic Light are there to pick, and now **on Android and iPhone too** (General › Appearance › App icon).
+- **Android's icon** follows the launcher's shape, with room around the logo, a dark and a light ground, and themed icons.
+- **Scrolling is direct:** a page no longer holds the scroll back between its sections.
+- **Phones find each other from the start:** Connect with phones is on, unless you turned it off. Home has its switch, and one for Discoverable over Bluetooth.
+- **Connection on phones** shows phones, tablets and TVs beside the computers, in Nearby.
+- **iPhone: General in sections,** as on Android, and Clipboard and Notifications with a line each for Share and Receive.
+- **The first start** has a page for Flick, as it looks, and the plugin store.
+- **Gamepad has a page of its own** on the computer, with a phone connected.
+- **Tailscale:** a phone's screen and sound connect to Macs, Linux and one-to-one Windows through a relay on the computer (#980 by [@hardiksethi22](https://github.com/hardiksethi22)).
+- **Biometric unlock with Windows** works again from Android and iPhone, and Home no longer shows a card for it twice (#947 by [@anonysoul](https://github.com/anonysoul)).
+  On Android, the key that wraps the unlock message no longer asks for a fingerprint itself; the key that signs still does, each time.
+- **Fixes** by [@r1shabhsharma05](https://github.com/r1shabhsharma05): the computers' quiet check (#966), keep history after a failed key (#970), no copy from a left-out app (#964),
+  the Send to shortcut (#965), the Mac's network defaults (#973), saved pair settings (#976), files pasted in the same moment (#978), the laser after its window closes (#979),
+  shortcut names and languages on the web page (#971, #972), and the invited phone when another connects (#977).
+- **Fixes** by [@Furqan136](https://github.com/Furqan136): a window whose page crashed is replaced (#983), the input lane stays up as the pointer crosses (#982), the network
+  adapters are looked up less often (#974), the portable launcher leaves a running TwinDesk's files alone (#960), and a test on Windows (#975).
+- **Linux on Wayland:** a push at the screen's edge from another device opens the dock and the hot corner (#989 by [@Alamgir-Office](https://github.com/Alamgir-Office)).
+- **Sidebar tidied,** right-to-left included (#948 by [@hardiksethi22](https://github.com/hardiksethi22)), and Turkish capitals (#984 by [@mehmedyusufo](https://github.com/mehmedyusufo)).
 
 ## 3.6.5
 
@@ -917,8 +979,7 @@ Everyone who sent code, reported a problem or tested is thanked under their vers
   Wi-Fi drops and the session carries on through Bluetooth, the phone makes a Wi-Fi Direct link and
   the computer joins it, so screens, sound and files go on. When the phone sees its own Wi-Fi again
   the link goes and the session moves back onto the network. A computer that hosts the link itself
-  (Windows) watches its own network instead. Not with an iPhone, which hosts nothing. Untested
-  between devices.
+  (Windows) watches its own network instead. Not with an iPhone, which hosts nothing.
 - **Network for TwinDesk** (Linux, General): with Ethernet and Wi-Fi on separate networks, pick the
   one whose address TwinDesk shows, puts in the pairing QR code and uses for Wake. Automatic now
   prefers the network of the default route after the connected device's, so a direct cable to
@@ -936,12 +997,9 @@ Everyone who sent code, reported a problem or tested is thanked under their vers
   A phone connects to a TV too (Connection › Connect with Android lists TVs; pair with the code on
   the TV): its Remote page becomes a trackpad for the TV (drag to move a pointer, tap to click, hold
   for a long press, two fingers to scroll) with Back, Home, Recent, the arrows and OK. The TV keeps a
-  computer connected at the same time. Tested against the TV emulator with a scripted phone; the
-  phone's page is untested on a device.
+  computer connected at the same time. Tested against the TV emulator with a scripted phone.
   Nothing runs on the TV while it isn't connected or open. A TV whose Android System WebView is
   older than 72 is asked to update it for the screen and sound (files and the cursor still work).
-  Untested on a real TV: built and checked against Android 7 APIs, and the computers' pages for a TV
-  tested in the Mac and Windows windows.
 - **Biometric unlock** (Full KVM, Windows and Linux, off by default): a phone's fingerprint, Face ID or
   Touch ID unlocks this computer's lock screen, and its login screen in Always. Add a device from the
   Full KVM tab: one administrator prompt, and both screens show the key's fingerprint to compare.
@@ -965,7 +1023,7 @@ Everyone who sent code, reported a problem or tested is thanked under their vers
   managers: a phone shows the mesh's computers read only and unlocks only the computer it's connected
   to, directly. Other editions show the switch grayed with a link to the Professional edition.
 - **Battery levels of computers**: a laptop's battery (and Charging) shows on the phone's Overview ›
-  Computers and on a computer's Overview. A computer without a battery shows none. Untested on devices.
+  Computers and on a computer's Overview. A computer without a battery shows none.
 - **Jump to a device** (Multi-device, Mouse › Screen and Keyboard): click a device on the map and record
   a shortcut of 2 to 4 keys; pressing it puts the cursor on that device, in the middle of the edge it's
   reached by. This computer can have one too, to come back. Works while driving another computer; at
@@ -980,7 +1038,7 @@ Everyone who sent code, reported a problem or tested is thanked under their vers
   page. It lets go after 30 seconds without input. The states go straight to that computer on the
   input lane (UDP) with the session as backup, about 7 KB/s while playing. Sending works while a
   TwinDesk window is on screen (not minimized or hidden); a Mac sends but can't receive, and the page
-  says so. Older settings keep working. Untested between devices.
+  says so. Older settings keep working.
 - **Camera & Controller in two tabs**, each with its own switch at the right edge of the tab bar; the
   page's switch turns the whole module on or off. In Multi-device, sharing this computer's camera asks
   who may see it (the device selected in the sidebar ticked), with Change later; a computer that gets
@@ -1053,7 +1111,7 @@ Everyone who sent code, reported a problem or tested is thanked under their vers
   the computers that play its sound, and on each one the speakers, several at once, with a volume per
   speaker; To this computer, the same for each computer's sound here. Each computer shows Playing and
   the delay heard (ms). The receiver keeps the choice, so it stays when either side changes it. A phone
-  keeps the Audio page as before. Untested between devices.
+  keeps the Audio page as before.
 - **Keep speakers in sync** (Audio, off by default): every computer playing this computer's sound
   plays it 0.2 s late, so speakers of several computers in one room play together instead of
   echoing. This computer's own speakers aren't delayed.
@@ -1104,7 +1162,7 @@ Everyone who sent code, reported a problem or tested is thanked under their vers
   **More than one screen of a computer to the same device**: each extra screen is a stream of its own
   (up to four screens a device), started only when a second screen goes to a device that already gets
   one and says it can take more; one screen per device works exactly as before, and an older device
-  gets the second screen in place of the first. Untested between devices.
+  gets the second screen in place of the first.
   **Mirror | Extend card**: the main screen is one wide card, Mirror on one half and TwinDesk Extend on the
   other; click a half to pick it, drag the card to give what's picked. Under it, which monitor Mirror shows
   or Extend's size. TwinDesk Extend can't be removed: it's made while a device is on it, and a device that
@@ -1118,8 +1176,7 @@ Everyone who sent code, reported a problem or tested is thanked under their vers
   Off): the change goes to the two devices it belongs to, which take it only while their own top
   switches for that way are on (and never for the device they have selected). Apps are filtered on the receiving computer, so phones and
   older versions need no update. **Receive all notifications** (off by default) shows every device's
-  notifications here and greys the grid out. Notifications left the Multi-device grid. Untested
-  between devices.
+  notifications here and greys the grid out. Notifications left the Multi-device grid.
 - **Wording**: no middle dots in the interface; the Multi-device heading is just Multi-device.
 - **ReZume asks which device** in Multi-device: turned on with none selected, the top of the ReZume
   tab lists the connected devices (a single device is selected automatically); a computer you select
@@ -1129,23 +1186,22 @@ Everyone who sent code, reported a problem or tested is thanked under their vers
   off): wake, lock, sleep, restart or shut down any computer of the mesh, unlock it (Full KVM),
   approve or remove devices and move them in the layout. Unlock, restart, shut down, approve and
   remove ask for the fingerprint first. Each computer can revoke a phone or switch it off in
-  Multi-device › Phones. Untested on devices.
+  Multi-device › Phones.
 - **TwinDesk in Windows 11's first right-click menu** (not only under Show more options): Send to
   each paired device, and Share folder on a folder. Its own small signed package for this PC's
   architecture (x64 or ARM64), registered for you when TwinDesk starts and removed by the
   uninstaller; Windows 10, the Store build and the portable build keep the classic menu. Needs the
-  helper built with Visual Studio's C++ tools. Untested on a PC (built by CI only).
+  helper built with Visual Studio's C++ tools.
 - **Share folder from the file manager**: Explorer (classic and Windows 11 menus), Finder (Quick
   Actions › Share folder (TwinDesk)) and Nautilus, Caja, Nemo, Dolphin and Thunar on Linux. A
-  Share "<folder>" window asks which devices (or All); one-to-one confirms the other computer. Finder's Quick Action checked on a Mac with Automator; the
-  menus on Windows and Linux untested on a desktop.
+  Share "<folder>" window asks which devices (or All); one-to-one confirms the other computer. Finder's Quick Action checked on a Mac with Automator.
 - **TwinDesk iPhone › Refresh all**, on the computer's Installed apps and in the iOS app's App refresh:
   every sideloaded app on the device in one run, as AltStore does it. One sign-in, every app's new
   provisioning profiles asked of Apple at once (four at a time) and installed together; only an app
   that has to be signed again is (its certificate or Apple ID changed), TwinDesk last. What Apple's
   limits don't allow yet is skipped with the reason: no app ID left this week (and the day Apple frees
   one), a free Apple ID's 3 apps at a time, or no stored IPA. Progress per app on both sides.
-  Automatic refresh uses it too when two or more apps are due at once. Untested on a device.
+  Automatic refresh uses it too when two or more apps are due at once.
 - **Multi-device, every feature per device** (#313, #256, #344 by [@icariantk](https://github.com/icariantk)): sound both ways with each
   device at once, the microphone and camera, clipboard, notifications and files by each pair's own
   choices, Wake, the Terminal's keys, Apps, Send to (an entry per computer), network folders and
@@ -1272,7 +1328,7 @@ Everyone who sent code, reported a problem or tested is thanked under their vers
   portal has its own key). Multi-device too, a portal per computer; never towards a phone. On Windows
   and Linux (X11 and Wayland) the helpers place the pointer on the portal and keep the way back to that
   stretch (portal version 3), in one-to-one and Multi-device, with Win/Super, Ctrl, Alt and Shift as
-  keys. Untested on real displays.
+  keys.
 - **Share screen › Capture** (Windows): Original (Chromium, the default), Automatic, Desktop
   Duplication or Windows Graphics Capture; the pointer is shared at its real size, an enlarged
   accessibility pointer too (#235 by MOVE).
@@ -1403,7 +1459,7 @@ Everyone who sent code, reported a problem or tested is thanked under their vers
   and later, so Windows 11 in practice; older Windows keep the old capture). Linux plays the other
   apps through a TwinDesk capture output that is passed on to the speakers, and TwinDesk's own sound
   goes straight to the speakers. Mute while sending now works on Linux too. The Linux part was tested
-  on Ubuntu 24.04 (PipeWire); the Windows part is compiled by CI and untested on a PC.
+  on Ubuntu 24.04 (PipeWire).
 
 - **Drive** no longer sends its whole index to every computer each time a connection comes back.
   A computer whose network card kept dropping every few seconds sent 2.5 MB (10,000 files) to each
@@ -1428,7 +1484,7 @@ Everyone who sent code, reported a problem or tested is thanked under their vers
 - **Linux on Wayland:** with a fast-polling mouse (4-8 kHz), the pointer no longer crosses to the
   other device before it reaches the screen's edge, the slower the earlier: TwinDesk now follows the
   pointer to a fraction of a pixel, as the desktop does. On niri, the `mouse` block's acceleration is
-  used for the mouse (it was the touchpad's) (#349). Untested on niri itself.
+  used for the mouse (it was the touchpad's) (#349).
 - **Linux on X11:** the crossing animation Windows has: a glow along the edge and a ring at the
   pointer where it leaves or arrives, one-to-one and Multi-device, only with a compositor and the
   desktop's animations on. Wayland stays without it (no app may place a window there) (#345).

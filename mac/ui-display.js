@@ -50,7 +50,8 @@ UI.tab({
     const sizeRow = UI.row(I18n.t('Size'), '', [preset, applyBtn]);
 
     const streamSize = UI.select([
-      { value: 1080, label: I18n.t('1080p, fastest') },
+      { value: 720, label: I18n.t('720p, fastest') },
+      { value: 1080, label: '1080p' },
       { value: 1440, label: I18n.t('1440p, sharper') },
       { value: 2160, label: I18n.t('4K (2160p), sharpest') },
       { value: 0, label: I18n.t('Full size') },
@@ -71,6 +72,7 @@ UI.tab({
       { value: 30, label: I18n.t('30 fps, lighter') },
     ], (v) => api.setSharingOpts({ fps: Number(v) }));
     const codecRow = UI.codecRow((v) => api.setSharingOpts({ codec: v }));
+    const wayRow = UI.wayRow((v) => api.setSharingOpts({ webrtc: v })); // TdStream or WebRTC (TwinDesk 4)
     const remoteSw = UI.switch((v) => api.setSharingOpts({ remote: v }), { label: I18n.t('Remote start') });
     const remoteRow = UI.row(I18n.t('Let {name} start and switch this screen'), I18n.t('Open it on {name} — no need to touch {me}'), [remoteSw]);
 
@@ -95,17 +97,21 @@ UI.tab({
       return [k, v];
     }));
 
+    const web = UI.webShare && UI.webShare.card(), tail = UI.webShare && UI.webShare.tailscale(); // in a browser, one QR code
     body.append(
       helperNote,
       UI.groupedSections([
-        { id: 'screens', title: I18n.t('Screens'), cards: [UI.card(I18n.t('Screen'), [modeRow, displayRow]), UI.card(I18n.t('Virtual display'), [virtRow, sizeRow])] },
-        { id: 'quality', title: I18n.t('Quality'), cards: [UI.card(I18n.t('Quality'), [UI.row(I18n.t('Resolution'), '', [streamSize]), UI.row(I18n.t('Quality'), '', [quality]), UI.row(I18n.t('Frame rate'), '', [frameRate]), paceRow, codecRow], { cls: 'keep-on' })] },
-        { id: 'sound', title: I18n.t('Sound and control'), cards: [UI.card(I18n.t('Sound and control'), [remoteRow, soundRow, inputRow], { cls: 'keep-on' })] },
-        { id: 'stats', title: I18n.t('Statistics'), cards: [UI.card(I18n.t('Details'), Object.values(stats), { cls: 'keep-on' })] },
+        { id: 'screens', title: I18n.t('Screens'), cards: [web && web.el, UI.card(I18n.t('Screen'), [modeRow, displayRow]), UI.card(I18n.t('Virtual display'), [virtRow, sizeRow])] },
+        { id: 'quality', title: I18n.t('Quality'), cards: [UI.card(I18n.t('Quality'), [UI.row(I18n.t('Resolution'), '', [streamSize]), UI.row(I18n.t('Quality'), '', [quality]), UI.row(I18n.t('Frame rate'), '', [frameRate]), paceRow, wayRow, codecRow], { cls: 'keep-on' })] },
+        { id: 'sound', title: I18n.t('Sound and control'), cards: [UI.card(I18n.t('Sound and control'), [remoteRow, soundRow, inputRow], { cls: 'keep-on' }), UI.padShortcut && UI.padShortcut()] },
+        ...(tail ? [{ id: 'tailscale', title: I18n.t('Tailscale'), cards: tail.cards }] : []),
+        { id: 'stats', title: I18n.t('Statistics'), cards: [UI.card('', Object.values(stats), { cls: 'keep-on' })] },
       ]),
     );
 
     return (s) => {
+      if (web) web.update(s);
+      if (tail) tail.update(s);
       helperNote.hidden = !!(s.helper && s.helper.running);
       const sh = s.sharing;
       if (!sh) return;
@@ -136,7 +142,8 @@ UI.tab({
       soundSw.set(sh.audio);
       remoteSw.set(sh.remote !== false);
       paceRow.render(s);
-      codecRow.render(sh.codec);
+      wayRow.render(sh.webrtc, sh.ways);
+      codecRow.render(sh.codec, sh.ways);
       inputSw.set(s.streamInput);
       const c = s.client;
 

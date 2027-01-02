@@ -1,8 +1,8 @@
 # TwinDesk — Copyright (C) 2026 inukaasith. GPL-3.0, see LICENSE.
 # Usage: python make-tray.py  -> tray / menu bar icons from the app icon's mark (teindesk-dark.png: a front
 # window, a window behind it, one cursor where they overlap).
-# Windows and Linux: Fluent, in the logo's blue and violet, for dark and light taskbars alike; every size
-# drawn for itself (tray.ico: 16 to 64 px), never one scaled. macOS menu bar: a black template (macOS tints it).
+# Fluent, in the logo's blue and violet, for dark and light taskbars alike; every size
+# drawn for itself (tray.ico: 16 to 64 px), never one scaled. macOS menu bar: the same; its plain one is a black template (macOS tints it).
 # Needs Pillow.
 import os
 from PIL import Image, ImageDraw, ImageFilter
@@ -73,19 +73,19 @@ def fluent(px, plain=None, connected=False):
         return m
 
     def window(box, c0, c1, bar):
-        """A window: its gradient from the top left, a lighter title bar."""
+        """A window: its gradient from the top left, a darker title bar, as the mark's."""
         w, h = box[2] - box[0], box[3] - box[1]
         g = Image.new('RGBA', (n, n))
         d = ImageDraw.Draw(g)
         for i in range(w + h):
             d.line((box[0] + i, box[1], box[0] + i - h, box[1] + h), fill=mix(c0, c1, i / (w + h)) + (255,), width=2)
         top = Image.new('RGBA', (n, n), (0, 0, 0, 0))
-        ImageDraw.Draw(top).rectangle((box[0], box[1], box[2], box[1] + snap(2.5)), fill=(255, 255, 255, bar))
+        ImageDraw.Draw(top).rectangle((box[0], box[1], box[2], box[1] + snap(2.5)), fill=(0, 0, 0, bar))
         return Image.alpha_composite(g, top)
 
-    out.paste(window(back, (0x9a, 0x7b, 0xff), (0xb4, 0x4d, 0xf5), 70), (0, 0), mask(back))
+    out.paste(window(back, (0x9c, 0x5c, 0xff), (0x92, 0x44, 0xf2), 48), (0, 0), mask(back))
     out.paste((0, 0, 0, 0), (0, 0), mask(front, max(SS, round(0.8 * u))))  # a gap, so the two read apart
-    out.paste(window(front, (0x62, 0xd4, 0xff), (0x2f, 0x6b, 0xff), 95), (0, 0), mask(front))
+    out.paste(window(front, (0x46, 0xa2, 0xff), (0x2a, 0x74, 0xff), 38), (0, 0), mask(front))
     d = ImageDraw.Draw(out)
     if px >= 32:  # its three buttons, where there's room for them
         for i, c in enumerate(((0xff, 0x5f, 0x57), (0xfe, 0xbc, 0x2e), (0x28, 0xc8, 0x40))):
@@ -143,7 +143,11 @@ save(arts[24], lin, 'tray.png')
 save(arts[48], lin, 'tray@2x.png')
 save(looks['tray-white'][24], lin, 'tray-plain.png')
 save(looks['tray-white'][48], lin, 'tray-plain@2x.png')
-# macOS menu bar template, 18 pt and @2x (for the Mac app: mac/assets/trayTemplate*.png).
+# macOS menu bar: the same in colour, 18 pt and @2x.
+mac = os.path.join(root, 'mac', 'assets')
+save(fluent(18), mac, 'tray.png')
+save(fluent(36), mac, 'tray@2x.png')
+# Its plain one: a template, 18 pt and @2x (for the Mac app: mac/assets/trayTemplate*.png).
 save(glyph(18, BLACK, 1.5), here, 'trayTemplate.png')
 save(glyph(36, BLACK, 2.6), here, 'trayTemplate@2x.png')
 

@@ -1,5 +1,5 @@
 // TwinDesk — Copyright (C) 2026 inukaasith. GPL-3.0, see LICENSE.
-// Home (iPhone and iPad), as on the computers and Android (shared/ui-home.js, Home.kt): the first page, a
+// Home (iPhone and iPad), as on the computers and Android (shared/ui/ui-home.js, Home.kt): the first page, a
 // deck of cards to arrange. Three states:
 //   connected  a computer or a phone is in session: its Home (what Overview was), its cards;
 //   away       nothing is, but one was: it leads Home (last seen, Connect, Not now), with what waits for it;
@@ -566,7 +566,7 @@ func homeSettingsCards(_ core: Core) -> [DeckCard] {
     }
 }
 
-// The cards that come and go by themselves, as on the computers (shared/ui-live-cards.js): each only while it has something
+// The cards that come and go by themselves, as on the computers (shared/ui/ui-live-cards.js): each only while it has something
 // to show, at the top. They read what the app knows already: nothing runs for them.
 func homeLiveCards(_ core: Core, _ ui: AppUI) -> [DeckCard] {
     let dev = tr("This device")
@@ -712,10 +712,17 @@ struct MeCard: View {
                 }
             }
             if compact { Text(core.store.deviceName).font(.subheadline.weight(.semibold)).lineLimit(1) }
-            Button { ui.open(.connection) } label: {
-                DenseRow(symbol: core.store.flag("ble", true) ? "dot.radiowaves.left.and.right" : "wifi", color: TDColor.accent, title: tr("Discoverable"),
-                         hint: core.store.flag("ble", true) ? tr("On any network nearby") : tr("On this network")) { Image(systemName: "chevron.right").foregroundStyle(.tertiary) }
-            }.buttonStyle(.plain)
+            // Who can find it: other phones, and devices off this network over Bluetooth.
+            let phones = Binding(get: { _ = core.tick; return core.peer.on }, set: { core.peer.set("peer.on", $0) })
+            let ble = Binding(get: { _ = core.tick; return core.ble.on }, set: { core.ble.setOn($0) })
+            if compact {
+                Toggle(isOn: phones) { Text(tr("Phones")).font(.caption).lineLimit(1) }
+                Toggle(isOn: ble) { Text(tr("Bluetooth")).font(.caption).lineLimit(1) }
+            } else {
+                ToggleRow(symbol: "iphone.radiowaves.left.and.right", title: tr("Connect with phones"), detail: core.peer.on ? tr("Phones, tablets and TVs nearby can find this one") : tr("Off: hidden from other devices"), on: phones)
+                Divider()
+                ToggleRow(symbol: "dot.radiowaves.left.and.right", title: tr("Discoverable over Bluetooth"), detail: core.ble.on ? tr("On any network nearby") : tr("On this network"), on: ble)
+            }
         }
     }
 }

@@ -75,7 +75,8 @@ UI.tab({
     const vdCard = UI.card(I18n.t('Virtual displays'), [vdList]);
 
     const streamSize = UI.select([
-      { value: 1080, label: I18n.t('1080p, fastest') },
+      { value: 720, label: I18n.t('720p, fastest') },
+      { value: 1080, label: '1080p' },
       { value: 1440, label: I18n.t('1440p, sharper') },
       { value: 2160, label: I18n.t('4K (2160p), sharpest') },
       { value: 0, label: I18n.t('Full size') },
@@ -89,6 +90,8 @@ UI.tab({
     ], (v) => api.setBitrate(Number(v)));
 
     const paceRow = UI.paceRow();
+    const codecRow = UI.codecRow((v) => api.setSharingOpts({ codec: v }));
+    const wayRow = UI.wayRow((v) => api.setSharingOpts({ webrtc: v })); // TdStream or WebRTC (TwinDesk 4)
     // Frame rate: the display's refresh rate unless capped (stream.js; a change starts a new session).
     const frameRate = UI.select([
       { value: 0, label: I18n.t('Match the display') },
@@ -152,7 +155,7 @@ UI.tab({
         targetsBox.append(UI.row(t.name, '', [sel], { literal: true }));
       }
     };
-    // Multi-device: the sharing map (shared/ui-sharemap.js), drag a screen onto a device.
+    // Multi-device: the sharing map (shared/ui/ui-sharemap.js), drag a screen onto a device.
     const sizeIndex = (v) => { const i = PRESETS.findIndex((p) => p.width === v.width && p.height === v.height && p.hiDPI === !!v.hiDPI); return i < 0 ? 1 : i; };
     const shareMap = window.ShareMap ? ShareMap.create({
       assign: (id, c) => api.setStreamTarget(id, { ...(c.mode === 'off' ? { mode: 'none' } : { ...(c.mode === 'extend' ? { mode: 'virtual' } : { mode: 'mirror', displayId: c.displayId }), place: c.place || '' }), ...(c.add ? { add: true } : {}), ...(c.ch ? { ch: c.ch } : {}) }),
@@ -170,17 +173,21 @@ UI.tab({
     const virtCard = UI.card(I18n.t('Virtual display'), [virtRow, sizeRow]);
     const screens = UI.card(I18n.t('Displays'), [map, targetsBox]);
 
+    const web = UI.webShare && UI.webShare.card(), tail = UI.webShare && UI.webShare.tailscale(); // in a browser, one QR code
     body.append(
       helperNote,
       UI.groupedSections([
-        { id: 'screens', title: I18n.t('Screens'), cards: [...(shareMap ? [shareMap.el] : []), screens, screenCard, virtCard, vdCard] },
-        { id: 'quality', title: I18n.t('Quality'), cards: [UI.card(I18n.t('Quality'), [UI.row(I18n.t('Resolution'), '', [streamSize]), UI.row(I18n.t('Quality'), '', [quality]), UI.row(I18n.t('Frame rate'), '', [frameRate]), paceRow], { cls: 'keep-on' })] },
-        { id: 'sound', title: I18n.t('Sound and control'), cards: [UI.card(I18n.t('Sound and control'), [remoteRow, soundRow, inputRow], { cls: 'keep-on' })] },
-        { id: 'stats', title: I18n.t('Statistics'), cards: [UI.card(I18n.t('Details'), Object.values(stats), { cls: 'keep-on' })] },
+        { id: 'screens', title: I18n.t('Screens'), cards: [web && web.el, ...(shareMap ? [shareMap.el] : []), screens, screenCard, virtCard, vdCard] },
+        { id: 'quality', title: I18n.t('Quality'), cards: [UI.card(I18n.t('Quality'), [UI.row(I18n.t('Resolution'), '', [streamSize]), UI.row(I18n.t('Quality'), '', [quality]), UI.row(I18n.t('Frame rate'), '', [frameRate]), paceRow, wayRow, codecRow], { cls: 'keep-on' })] },
+        { id: 'sound', title: I18n.t('Sound and control'), cards: [UI.card(I18n.t('Sound and control'), [remoteRow, soundRow, inputRow], { cls: 'keep-on' }), UI.padShortcut && UI.padShortcut()] },
+        ...(tail ? [{ id: 'tailscale', title: I18n.t('Tailscale'), cards: tail.cards }] : []),
+        { id: 'stats', title: I18n.t('Statistics'), cards: [UI.card('', Object.values(stats), { cls: 'keep-on' })] },
       ]),
     );
 
     return (s) => {
+      if (web) web.update(s);
+      if (tail) tail.update(s);
       helperNote.hidden = !!(s.helper && s.helper.running);
       const sh = s.sharing;
       if (!sh) return;
@@ -256,6 +263,8 @@ UI.tab({
       soundSw.set(sh.audio);
       remoteSw.set(sh.remote !== false);
       paceRow.render(s);
+      wayRow.render(sh.webrtc, sh.ways);
+      codecRow.render(sh.codec, sh.ways);
       inputSw.set(s.streamInput);
       const c = s.client;
 

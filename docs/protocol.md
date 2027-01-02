@@ -100,6 +100,11 @@ going both ways at once.
 3. **Both sides** start pinging. The lane is **up** when the first PONG comes back.
 4. **No `il` in welcome** means the guest closes its lane. Input stays on the session.
 
+**The crossing on the lane** (`"cross": 1` in both `il`s; the native engine only): every `kvm.*` message of the session has a number, `cs`, from 1
+for each side and session. One without `drag` goes on the lane too, in an events packet with es 0. The receiver takes one from the lane only if
+it's the very next number, and from the session any it hasn't had, so each counts once and in order. Without `cross` on both sides there's no
+`cs`, and they go on the session alone.
+
 The lane ends with the session, and a resumed session negotiates a new one. Wi-Fi Direct and hotspot
 links are allowed. If the lane can't get through there, it never comes up.
 
@@ -123,6 +128,7 @@ keys  = HKDF-SHA256(key, empty salt, "twindesk-il-v1 host" | "twindesk-il-v1 gue
 3 MOVE    u32 route, u32 mn, u32 es, f64 cx, f64 cy      56 bytes on the wire
 4 EVENTS  u8 n, then n × {u32 es, u16 len, JSON}         the last ≤ 4 events, for redundancy
 5 PAD     u32 n, then a controller state's 12 bytes      shared controller (shared/pad-share.js), newest n wins
+                                                      … or 28, with a DualShock's gyro and touchpad (a phone's only)
 ```
 
 - `route` names the crossing, and it's reset each time the pointer moves to the other side.
@@ -131,7 +137,7 @@ keys  = HKDF-SHA256(key, empty salt, "twindesk-il-v1 host" | "twindesk-il-v1 gue
 - `es` is the number of the last event sent before this move.
 
 Packets are at most 1200 bytes. `shared/inputlane.js` is the reference implementation. Its golden
-vectors are in `shared/test/inputlane-vectors.json`, and `native/tdfast` is tested against them.
+vectors are in `shared/test/inputlane-vectors.json`, and `core/tdfast` is tested against them.
 
 #### The guarantees
 
@@ -144,6 +150,10 @@ vectors are in `shared/test/inputlane-vectors.json`, and `native/tdfast` is test
   and a **fence** (the `route`, `mn` and totals of the moves before it). It goes on the lane and on
   the session. The receiver applies whichever copy comes first, drops the duplicate, and holds back
   any gap until it's filled. The session copy always comes.
+- **Lanes of their own (`ka`), from the C++ engine.** A key or a scroll may carry `ka`, the number of the last key or click before it on
+  this crossing: it waits for that one only, so a lost scroll holds up neither keys nor the scrolls after it. Clicks, gestures, and
+  Shift, Ctrl, Alt, Meta, Fn and Caps Lock carry none and wait for everything before them. A MOVE then names the last click instead of the
+  last event, so keys and scrolls never hold the pointer up. An app that doesn't know `ka` ignores it and keeps the strict order.
 - **A click never overtakes a move, and a move never overtakes a click.** A MOVE whose `es` is newer
   than the last event applied waits for that event. An event first applies its fence, so the click
   lands exactly where the pointer was.
@@ -159,9 +169,55 @@ vectors are in `shared/test/inputlane-vectors.json`, and `native/tdfast` is test
   which ignores `IP_TOS`), so Wi-Fi's WMM voice queue sends input ahead of video and files. While
   you drive, Windows also turns on its Wi-Fi low-latency mode (`Wlan.cs`).
 
+#### A phone's gamepad
+
+While its gamepad page is open as a real controller, an Android phone asks for a lane for just that: `remote.lane {v: 1, port}` on the
+session, answered with `remote.lane {v: 1, port, key}` by the C++ engine (`core/engine/appremote.cpp`). It's the same lane with only PING,
+PONG and PAD used (`PadLane.kt`), apart from `il`, which the crossing would drive the phone on. Today's computers don't answer, and the
+states go on the session alone. Never through a cable or Bluetooth: they carry no UDP.
+
+- Each state is whole, goes at once, and again after 8 and 24 ms unless a newer one went. A button or a trigger never waits; the sticks go at
+  most every 4 ms.
+- Each goes on the session too, as `remote.pad` with the same number in `n` (sticks at most every 16 ms while the lane is up, the last
+  always). The first copy counts and an older one never undoes a newer. A number 10000 or more below the newest is a phone that started again.
+- A controller plugged into the phone or paired to it is read by the app as its events come, not by the page once a frame (`PadInput.kt`).
+- It ends with the page (`remote.release`) or the session.
+
+#### tdv3: as quick as the network, and even
+
+Between two apps that both say `"v3": 1` in their `il` (the native engine; anything else gets tdv2 as above, and ignores the field). The
+packets, keys, totals, fences and events stay tdv2's. Three types are added (`core/tdfast/src/{wire,play}.rs`):
+
+```
+6 MOVE3   a MOVE, then u64 made_us (the sender's clock), u8 copy     in place of MOVE
+7 REPORT  f32 half, f32 most                                         from the driven side, every 100 ms while moves come
+8 KEEP    nothing                                                    either side, in use, when nothing was sent for 40 ms
+```
+
+- **As often as the network carries.** `half` and `most` say how much later than the quickest one half, and nine in ten, of the last 96 moves
+  came. Steady (`most` under 1.5 ms): up to one move per 0.45 ms, so a 1000 Hz mouse goes through as it is. Unsteady: one per 2 ms. Half of
+  them over 8 ms late means they queue up on the way: fewer, down to one per 16 ms, until the queue is gone. Nothing is lost by it, as each
+  move has the totals.
+- **Even.** On a steady network a move is shown the moment it's there. On one that bunches them up, they're shown as far apart as they were
+  made (`made_us`; only differences count, so the clocks needn't agree), later by what 98 of 100 moves need, and **never by more than 12 ms**.
+  After a gap the pointer glides to where it should be in a few milliseconds. It never guesses ahead, so it never overshoots.
+- **Exact.** A click, a scroll or a key first puts the pointer where it was made, whatever is still to be shown, and the pointer ends where the
+  mouse did.
+- **Lost packets.** The last move, and every click, key and scroll, are sent again after 2, 6, 16 and 40 ms (tdv2: 8 and 24).
+- **Awake.** A Wi-Fi radio dozes off when it hears nothing, and then holds the next move back for up to 100 ms. KEEP prevents that while the
+  pointer is over, until 30 s after the last move.
+
+`cargo test --test smooth -- --nocapture` in `core/tdfast` plays tdv2 and tdv3 on made-up networks and prints both.
+`core/engine/test/kvmlatency.sh` measures the whole way between two X displays on one computer, and the same for Barrier.
+
+What it's measured against is a KVM switch: a good one that passes USB through adds under 1 ms to a move, and takes from 0.2 to 2 s to switch
+(makers' and testers' figures, not ours). Here a move takes about 0.35 ms more than X alone, a click, scroll or key about 0.5, and a crossing
+1 to 2 ms. The network comes on top of that. With every processor taken (`BUSY=8`) it stays so, if the system lets input go first
+(`prio.rs`, the helpers' `urgent`): Windows and macOS do, Linux only for root or a user with `rtprio`.
+
 #### Native: tdfast
 
-`native/tdfast` is the lane in Rust, with a C ABI (`tdfast.h`):
+`core/tdfast` is the lane in Rust, with a C ABI (`tdfast.h`):
 
 - `td_bind`, `td_start`, `td_active`, `td_drive_reset`, `td_move`, `td_fence`, `td_send_event`,
   `td_driven`, `td_hold`, `td_fence_apply` and `td_close`.
@@ -198,7 +254,7 @@ Node lane on the other is fine. Mesh uses the Node lane, one per device session.
 - `shared/test/inputlane-kvm.js`
 - `shared/test/tdfast-interop.js`: JS ↔ Rust on real UDP with 30% loss, IPv4 and IPv6.
 - `{windows,linux}/mesh/test/kvm-lane.test.js`
-- `cargo test` in `native/tdfast`.
+- `cargo test` in `core/tdfast`.
 
 ## Files
 
@@ -230,6 +286,9 @@ input for the same event loop. A file was one stream, and verifying it meant rea
   read twice.
 - **Receivers** use one hook (target, adopt, fail) and never see fx2's bytes.
 - **Small files.** Up to 16 at once, asynchronous writes with backpressure on every receiver.
+- **How many at once** (the C++ engine and Android): 16 files under 1 MB or 4 of up to 8 MB, but never more than the link carried in
+  the last second (4 MB at least), and one bigger one, which has its 4 ranges. More at once goes no faster on a slow link; it only fills
+  the router's buffer, and the session, the pointer and the screen wait behind it.
 - **Hardening.** A file stops at its offered size, a full disk fails cleanly, and a sender can't name
   a temporary file.
 - **Fallback.** Anything wrong before the first byte went sends that file, and the rest of the
@@ -274,6 +333,29 @@ pipe the same way (`hello {resume}` over the pipe), so neither move ends the ses
 Wi-Fi Direct groups and hotspots made by netlink.js carry fx and fx2 as the network does (they used
 to keep `file.chunk`). The link stays up while bytes move: each side touches netlink's `files` need on
 its bytes (`FastFiles.active`, `Netlink.touch`), as `file.chunk` does.
+
+### A direct link for big files
+
+General › Direct Wi-Fi for big files, off by default (`net.filesDirect`, the C++ engine's only; a Windows PC and an Android phone). On the same
+Wi-Fi every byte goes through the air twice, to the router and from it. With the switch on, big files go straight across
+(`core/engine/fastlink.h`, `FastWifi.kt`), with one message, `net.fast`:
+
+- computer `{on: true}`: at the session's start. The phone cuts files that can go on where they stopped into ranges of about 16 MB, so the
+  rest of one on its way can move. Nothing else changes.
+- computer `{ask: true}`: 200 MB or more were offered, either way, and bytes have moved for 3 s. The phone: `{can: true}`, or `{can: false,
+  later: true}` (not now: 80 MB/s already, no Wi-Fi, a link made for something else), or `{can: false, error}`. No answer in 5 s: an older
+  app.
+- computer `{ssid, pass}`: it hosts Wi-Fi Direct's network beside its own Wi-Fi. The phone joins it beside its own, connects to the files
+  engine's port at the group owner's address, and says `{ok: true}`. Ranges it begins from then on go there, with the same token and the
+  same pinned certificate. The session stays where it is, so nothing waits for the link.
+- `{off: true, error?}`: the computer's 20 s after the last byte, when the session moves (Bluetooth has netlink's own link) or the switch
+  goes off; the phone's when it couldn't join, when a range failed there, or when 5 s of it, 10 s after the change, were under 90% of the speed
+  before. That file goes on the usual way from its last whole segment. After a failure it isn't tried again in that session, nor by
+  the phone with that computer until its app starts anew. Neither side swaps who hosts.
+
+Linux and Mac computers don't host it: a phone can't join their access point beside its own Wi-Fi.
+
+Tests: `core/engine/test/fastlink.cpp`, `FastWifiTest.kt`.
 
 ### The files engine on demand
 
@@ -373,9 +455,54 @@ one is held and goes on after.
 `FILE_MAX_BYTES` is 16 TiB (it was 4 GiB, #143). Offers above an older app's 4 GiB are refused there
 with `too_big`, as before.
 
+## The sound lane
+
+One device's sound on another, between computers and between a computer and an Android phone, both ways: `core/screen/soundlane.h`.
+It's TdStream's sound alone: encrypted UDP, 5 ms of Opus in a packet (48 kHz, stereo, no look-ahead), and each packet also carries the two
+before it, so that a lost one costs no wait. The bitrate follows the line (256, 160 or 96 kbit/s), and so does how long the one that plays
+waits. Both keep to the best way between them, as the screen does.
+
+1. The one that sends opens a UDP socket and makes a key of its own for it. It says `lane {port, key, ms}` in its `audio.offer`, next to the
+   usual `sdp`; a phone, which offers no WebRTC of its sound, in `phone.sound.lane {port, key, ms}`.
+2. The one that plays joins it at the session's address, and says where it is: `audio.ice {lane: {port}}`, or `phone.sound.lane {port}`.
+3. Once it hears the other (also while nothing plays) it says `audio.answer {lane: true}`, and there is no WebRTC. After 1.2 s without it
+   takes the `sdp` as before. A phone sends over the session (`phone.sound`, 40 ms in a message) until it's heard, and again when it isn't for 3 s.
+4. Quiet for 3 s (it slept, or is on another network now): the computer that sends makes a new offer.
+
+A phone's screen or sound through adb by its own TwinDesk (`PhoneServer.kt`) has the lane beside adb's connection: it prints `SOUND <port> <ms>`,
+and the key is the SHA-256 of `twindesk phone sound ` and the session's key in hex. The connection goes on carrying the sound: the phone window
+is silent while the lane is heard, plays it when it isn't, and records from it. Simulated 5 GHz Wi-Fi beside a 20 Mb/s picture: 22 ms from the
+phone's capture to the speaker's queue instead of 49; on a line that loses 1.5 % and more in a row 27 instead of 135.
+
+Not over Bluetooth, the USB cable or one port, which carry no UDP. An older device knows no `lane`, and it's WebRTC or the session with it.
+
 ## The phone's state
 
 `near.want`, `near.key`, `near.state`, `near.lock` and `contacts.dump`: [phone-state.md](phone-state.md).
+
+## A phone's terminal
+
+The computer's own shell on a phone's Terminal page (`core/engine/phoneterm.h`, `Term.kt`, `Term.swift`, `term.html`),
+over the session: no SSH server, key or password. The person at the computer allows each phone once.
+
+Computer to phone:
+
+- `term.can {on, allowed, name, ssh: {user, port}?}` after the welcome and when it changes. `on`: the Terminal module;
+  `ssh`: an SSH server runs there, for another terminal app. A computer that never sends it has no terminal for phones,
+  and the page isn't shown.
+- `term.wait {id}`: the person there is being asked.
+- `term.opened {id, back}`: it runs. `back`: one this phone had before; what was drawn last (128 KB) follows.
+- `term.out {id, d}`: what it draws, base64, at most 24 KB each.
+- `term.end {id, why, text?}`: `not_allowed`, `many` (6 at most), `failed` (`text` says why), `off`, `done` or empty.
+
+Phone to computer:
+
+- `term.open {id, cols, rows}`: a new one, or, with an `id` it had, that one again.
+- `term.in {id, d}`: typed, base64. `term.size {id, cols, rows}`. `term.close {id}`.
+- `term.allow {on}`: the phone's own switch. On: the person there is asked once; off: it may no longer. `term.can` answers.
+- `term.ack {id, n}`: so many bytes of `term.out` were taken. With 256 KB on the way the program waits.
+
+A phone that goes away keeps its shells for 10 minutes.
 
 ## Compatibility
 

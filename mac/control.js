@@ -7,10 +7,10 @@
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ICONS = {
-  search: 'M8.5 3.5a5 5 0 1 1 0 10a5 5 0 1 1 0-10z M12.2 12.2 16.5 16.5', // Search (shared/ui-search.js)
-  deck: 'M3 3h6v6H3z M11 3h6v6h-6z M3 11h6v6H3z M11 11h6v6h-6z', // the Deck (shared/ui-deck.js)
+  search: 'M8.5 3.5a5 5 0 1 1 0 10a5 5 0 1 1 0-10z M12.2 12.2 16.5 16.5', // Search (shared/ui/ui-search.js)
+  deck: 'M3 3h6v6H3z M11 3h6v6h-6z M3 11h6v6H3z M11 11h6v6h-6z', // the Deck (shared/ui/ui-deck.js)
   overview: 'M3 9.5 10 4l7 5.5V17H3z M8 17v-4h4v4',
-  explore: 'M10 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z M12.8 7.2 11.2 11.2 7.2 12.8 8.8 8.8z', // Explore (shared/ui-explore.js)
+  explore: 'M10 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z M12.8 7.2 11.2 11.2 7.2 12.8 8.8 8.8z', // Explore (shared/ui/ui-explore.js)
   display: 'M3 4h14v9H3z M7 17h6 M10 13v4',
   receive: 'M3 4h14v9H3z M7 17h6 M10 13v4 M10 6v4.5 M7.8 8.5 10 10.7l2.2-2.2',
   cursor: 'M5 3l10 6-4.5 1.2L8.5 15z',
@@ -224,7 +224,7 @@ const UI = {
     const same = os === 'mac';
     const phoneOs = os === 'android' || os === 'ios';
     const pad = os === 'ios' && !!(s && s.phone && s.phone.info && s.phone.info.platform === 'ipados');
-    const tv = !!(UI.isTv && UI.isTv(s)); // TwinDesk TV: a phone for the protocol (shared/ui-kinds.js)
+    const tv = !!(UI.isTv && UI.isTv(s)); // TwinDesk TV: a phone for the protocol (shared/ui/ui-kinds.js)
     const kind = os === 'linux' ? 'Linux' : same ? 'Mac' : os === 'ios' ? (pad ? 'iPad' : 'iPhone') : tv ? 'TV' : phoneOs ? I18n.t('Phone') : 'PC';
     // Computers are called by their names everywhere — this one by its own name, the
     // other by its name (or "the other computer" before anything was paired).
@@ -267,9 +267,10 @@ const UI = {
       { value: 'h265', label: 'H.265' },
     ], (v) => set(v));
     const row = UI.row(I18n.t('Codec'), '', [sel]);
-    row.render = (v) => {
+    row.render = (v, ways) => {
       v = v === 'h265' ? v : 'h264';
       sel.set(v);
+      if (ways && v === 'h265') return row.setHint(I18n.t('Sharper at the same speed. H.264 where this computer has no H.265 encoder'));
       row.setHint(v === 'h265' ? I18n.t('H.265 only: {name} must decode it too, else nothing shows. From the next share')
           : I18n.t('Works with every computer and phone'));
     };

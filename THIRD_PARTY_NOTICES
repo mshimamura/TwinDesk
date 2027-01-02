@@ -12,6 +12,15 @@ Used in: web/vendor/jsQR.js (unchanged): TwinDesk Web's QR code scanner on the p
 License: Apache-2.0 — Copyright 2017 Cosmo Wolfe (full text: https://www.apache.org/licenses/LICENSE-2.0)
 
 
+xterm.js
+--------
+Source:  https://github.com/xtermjs/xterm.js (npm @xterm/xterm 6.0.0, lib/xterm.js and css/xterm.css)
+Used in: android/app/src/main/assets/web/xterm.js and xterm.css (unchanged but for the line naming its source map):
+         the Terminal page of the Android and iPhone apps
+License: MIT (licenses/xterm.js-MIT.txt) — Copyright (c) 2017-2019 The xterm.js authors, 2014-2016 SourceLair Private
+         Company, 2012-2013 Christopher Jeffrey
+
+
 Twemoji Country Flags
 ---------------------
 Source:  https://github.com/talkjs/country-flag-emoji-polyfill (npm country-flag-emoji-polyfill 0.1.10, dist/TwemojiCountryFlags.woff2)
@@ -155,6 +164,31 @@ License: Apache-2.0 (see licenses/Apache-2.0.txt) — Copyright (C) The Android 
 adb.exe, AdbWinApi.dll and AdbWinUsbApi.dll are downloaded from Google when the Windows installer
 is built (windows/scripts/fetch-adb.js) and included in it, for wireless debugging with the phone;
 adb for Linux likewise when the Linux packages are built (linux/scripts/fetch-adb.js).
+
+
+Opus
+----
+Source:  https://github.com/xiph/opus
+License: BSD-3-Clause — Copyright (C) 2001-2023 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin, Timothy B. Terriberry,
+         CSIRO, Gregory Maxwell, Mark Borgerding, Erik de Castro Lopo, Mozilla, Amazon.
+
+Inside TwinDesk 4's tdsound and tdscreen for the Mac and Windows, and the Android app, for sound; the Linux packages use the system's.
+
+
+QuickJS-ng 0.19.0
+-----------------
+Source:  https://github.com/quickjs-ng/quickjs
+License: MIT, see core/engine/quickjs/LICENSE.
+
+Inside TwinDesk 4's engine (core/engine/quickjs), for the plugins' scripts.
+
+
+Ada
+---
+Source:  https://github.com/ada-url/ada (2.9.2, one file: core/ada)
+License: MIT (or Apache-2.0) — Copyright 2023 Yagiz Nizipli and Daniel Lemire
+
+Reads web addresses in TwinDesk 4's engine, as in Node.js.
 
 
 Downloaded at run time (not included in this repository)

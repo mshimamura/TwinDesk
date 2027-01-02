@@ -48,7 +48,7 @@ const DEFAULT_SETTINGS = {
   // sharing and switch Extend/Mirror (screen.ctl). pace: playback of shared screens, both
   // directions, the same on both computers (pair.sync): 'fast' (shown the moment it arrives) |
   // 'smooth' (about one frame of buffer, even motion).
-  sharing: { on: false, displayId: null, audio: false, remote: true, pace: 'fast', codec: 'h264', fps: 0 }, // fps: frame rate cap, 0 = the display's refresh rate (stream.js) // codec: Share screen › Encoder (shared/screencodec.js)
+  sharing: { on: false, displayId: null, audio: false, remote: true, pace: 'fast', codec: 'h264', webrtc: false, fps: 0 }, // fps: frame rate cap, 0 = the display's refresh rate (stream.js) // codec: Share screen › Encoder (shared/screencodec.js)
   virtual: { enabled: true, width: 1920, height: 1080, hiDPI: false, hz: 60 },
   virtuals: [], // Multi-device › Share screen › Add virtual display: [{slot, name, width, height, hiDPI}] (displays.js)
   bitrateMbps: 30,
@@ -133,7 +133,7 @@ const DEFAULT_SETTINGS = {
   ancs: { notif: false, call: false, media: false, battery: false }, // mode and dev too (shared/ancsmanager.js clean)
 
   // The other computer's screen in a window here; framegen: shared/framegen.js; bar: the side its toolbar comes in from.
-  receive: { on: false, fullScreen: false, input: true, framegen: false, bar: 'top' },
+  receive: { on: false, fullScreen: false, input: true, framegen: false, bar: 'top', webrtc: false },
   wake: { peers: {} }, // {deviceId: {name, macs, address, at}} from wol.info, for Wake
   pairSync: {}, // {deviceId: {feature: {out, in}}} two-way switches per pair (pairsync.js)
   smb: { connectPc: false, sharing: false, folder: '', secret: '' }, // secret = safeStorage
@@ -146,7 +146,7 @@ function loadSettings() {
   const s = read('settings.json', {});
   if (s.sharing) s.sharing.on = false; // screen sharing never starts by itself
   const out = { ...DEFAULT_SETTINGS, ...s };
-  for (const k of ['wake', 'sharing', 'virtual', 'kvm', 'keys', 'clipboard', 'ui', 'app', 'audio', 'terminal', 'files', 'smb', 'apps', 'receive', 'papps', 'notifs', 'updates', 'phone', 'mount', 'drive', 'hub', 'camera', 'remote', 'web', 'ancs']) out[k] = { ...DEFAULT_SETTINGS[k], ...(s[k] || {}) };
+  for (const k of ['wake', 'sharing', 'virtual', 'kvm', 'keys', 'clipboard', 'ui', 'app', 'audio', 'terminal', 'files', 'smb', 'apps', 'receive', 'papps', 'notifs', 'updates', 'phone', 'mount', 'drive', 'hub', 'camera', 'remote', 'web', 'ancs', 'net']) out[k] = { ...DEFAULT_SETTINGS[k], ...(s[k] || {}) };
   out.ancs = require('../shared/ancsmanager.js').clean(s.ancs);
   out.app.proximityLock = out.app.proximityLock === true;
   out.app.proximityLockAway = out.app.proximityLockAway === true;
@@ -157,7 +157,7 @@ function loadSettings() {
   out.rezume = require('../shared/rezume.js').normalize(s.rezume);
   out.modules = require('../shared/modules.js').normalize(s.modules); // General › Modules
   out.ui.language = require('../shared/i18n.js').savedLanguage(out.ui.language);
-  { const Look = require('../shared/look.js'); out.ui.style = Look.style(out.ui.style); out.ui.theme = Look.theme(out.ui.theme); out.ui.accent = Look.accent(out.ui.accent); out.ui.themeAccent = Look.themeAccent(out.ui.themeAccent); out.ui.backdrop = Look.backdrop(out.ui.backdrop); out.ui.logo = Look.logo(out.ui.logo); }
+  { const Look = require('../shared/look.js'); out.ui.style = Look.style(out.ui.style); out.ui.theme = Look.theme(out.ui.theme); out.ui.accent = Look.accent(out.ui.accent); out.ui.themeAccent = Look.themeAccent(out.ui.themeAccent); out.ui.backdrop = Look.backdrop(out.ui.backdrop); out.ui.logo = Look.logo(out.ui.logo); out.ui.brand = Look.brand(out.ui.brand); }
   if (s.ui && s.ui.setupSkipped && s.ui.setupDone === undefined) out.ui.setupDone = true;
   if ((s.rev || 0) < 7) { // Clipboard instant by default
     out.clipboard.mode = 'instant';

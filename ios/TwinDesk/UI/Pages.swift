@@ -31,6 +31,7 @@ struct ReceiveScreenView: View {
                     CardHeader(symbol: "aspectratio.fill", color: TDColor.accent, title: tr("Resolution"))
                     Picker(tr("Resolution"), selection: Binding<Int>(get: { _ = core.tick; return Int(core.sync.value("res")) ?? 1080 },
                                                                        set: { core.sync.setValue("res", $0 as Any) })) {
+                        Text("720p").tag(720)
                         Text("1080p").tag(1080)
                         Text("1440p").tag(1440)
                         Text("4K").tag(2160)
@@ -144,7 +145,7 @@ struct ViewerScreen: View {
         .modifier(PersistentOverlaysCompat(hidden: true))
         .animation(.easeInOut(duration: 0.2), value: bar)
         .onAppear {
-            let h = host ?? WebHost("viewer.html", core: core)
+            let h = host ?? WebHost("viewer.html", core: core, picture: TdPicture.there ? TdPicture() : nil)
             host = h
             core.screen.attach(h)
             if !autoRotate { Orientation.lockAsNow() }
@@ -255,6 +256,10 @@ struct ViewerScreen: View {
     // view leaves a video black), into Photos.
     private func shot() {
         guard let h = host else { return }
+        if let p = h.picture, p.showing { // the page has none then
+            guard let img = p.shot() else { return show(tr("Couldn’t take the screenshot")) }
+            return save(img)
+        }
         let js = """
         const v = document.getElementById('video');
         if (!v || !v.videoWidth) return '';
@@ -268,11 +273,15 @@ struct ViewerScreen: View {
                   let data = Data(base64Encoded: String(url[url.index(after: comma)...])), let img = UIImage(data: data) else {
                 return show(tr("Couldn’t take the screenshot"))
             }
-            PHPhotoLibrary.requestAuthorization(for: .addOnly) { st in
-                guard st == .authorized || st == .limited else { return DispatchQueue.main.async { show(tr("Allow TwinDesk to add photos in Settings")) } }
-                PHPhotoLibrary.shared().performChanges({ PHAssetChangeRequest.creationRequestForAsset(from: img) }) { ok, _ in
-                    DispatchQueue.main.async { show(ok ? tr("Screenshot saved in Photos") : tr("Couldn’t take the screenshot")) }
-                }
+            save(img)
+        }
+    }
+
+    private func save(_ img: UIImage) {
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { st in
+            guard st == .authorized || st == .limited else { return DispatchQueue.main.async { show(tr("Allow TwinDesk to add photos in Settings")) } }
+            PHPhotoLibrary.shared().performChanges({ PHAssetChangeRequest.creationRequestForAsset(from: img) }) { ok, _ in
+                DispatchQueue.main.async { show(ok ? tr("Screenshot saved in Photos") : tr("Couldn’t take the screenshot")) }
             }
         }
     }

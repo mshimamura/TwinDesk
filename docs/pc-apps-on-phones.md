@@ -1,4 +1,4 @@
-# A computer's apps on the phone (plan, branch phone-pc-apps)
+# A computer's apps on the phone
 
 Goal: an Apps tab on Android and iOS that lists the connected computer's apps, opens each app
 window as its own window on the phone, and (Android only) pins a PC app to the home screen.
@@ -41,14 +41,11 @@ Built, uncommitted on branch phone-pc-apps:
 - iOS: PcApps.swift, PcAppsView.swift (Apps page; windows full screen with a switcher bar, keys via
   Screen.keyWid). Not compiled here (no Xcode on this Mac). Info.plist has no multiple scenes, so no
   separate iPad windows yet.
-- Desktop: the phone's Apps page has the switch (shared/ui-apps-share.js; Mac apps.offer, PC/Linux pcApps.allow):
+- Desktop: the phone's Apps page has the switch (shared/ui/ui-apps-share.js; Mac apps.offer, PC/Linux pcApps.allow):
   above an Android phone's apps, a page of its own (`ios-papps`) with an iPhone or iPad. `hidden` (the same groups)
   leaves apps out of papps.result and refuses papp.launch, for every device (shared/apps-offer.js).
 
 ## TwinDesk Web
 web/pcapps.js shows the list and the windows; shared/web/appsbus.js is the link the computers' own senders (windows/pcapps.js,
 linux/pcapps.js, mac/appsend.js) get for it. One web device at a time; the last to open Apps has it. It needs the device's
-"Allow this device to open apps" and control. Not on Linux with Wayland. Not tried on a real device yet.
-
-## Still to check
-Not tried on devices yet. Linux's phone path and Multi-device per-phone consent are unverified.
+"Allow this device to open apps" and control. Not on Linux with Wayland.

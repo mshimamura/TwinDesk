@@ -1,0 +1,18 @@
+# Written by tools/unused.js. The old app's code that TwinDesk 4 doesn't use; it stays where it is until the old app has its own branch.
+# The tests in core/ still compare with much of it: point them at that branch before anything here goes.
+# In use: 419 files (370 by the native programs and their pages, the rest by the phone apps and the installers).
+
+# Unused: 0 files, 0 lines
+
+
+# Unused by TwinDesk 4, but the old app’s own packages name it (the installers’ Electron part, NixOS), or the window’s start without an engine does: change those first: 0 files, 0 lines
+
+
+# Tests of unused code: 0 files, 0 lines
+
+
+# Look first: no use found, but it is a page’s: 4 files, 745 lines
+linux/kde/kwin.js
+linux/ui-phone.js
+mac/dmg/background.html
+windows/ui-phone.js

@@ -75,6 +75,51 @@ exports.activate = (ctx) => {
 `activate` may be async, and may return `{ dispose() }`. One that throws is stopped, and its error shown in the Plugins
 window; nothing else is touched. An error in anything called later is logged and the plugin runs on.
 
+## TwinDesk 4
+
+TwinDesk 4 has no Electron and no Node.js. Each plugin runs in a program of its own, in TwinDesk's script engine, and the same plugin runs in 3 and 4:
+
+- Node's modules are there as before, `node:sqlite` only to read a file (`readOnly: true`).
+- `ctx.look()` (new in 4; look whether it exists) → how TwinDesk's window looks now, for a page of yours to look the same:
+  `{vars: {'--text': …}, font, dark, card, as: {card, btn, main, sel, field, opt}}`, each of `as` with `{bg, border, r, sh, fg}`. null while the window is closed.
+- New in 4, so look whether it exists (`ctx.window.materials` is there only in 4):
+
+  | | |
+  |---|---|
+  | `window.open({desktop: true})` | one that floats on the desktop: under every window, above the wallpaper and its icons |
+  | `window.materials()` | `['mica', 'acrylic']` on Windows 11 22H2 and later, else `[]` |
+  | `win.material(kind, {x, y, width, height})` | Windows' own material behind that part of one that floats; `null` for the place: not now, `''`: none. False where there is none |
+  | `win.taskbar(on)` | Windows: it stays over the taskbar, also while Start is open |
+  | `window.pill()` `window.pill(fn)` | is TwinDesk's own pill (Notifications › Pop-ups) on the screen; `fn(on)` as it comes and goes, and it returns the function that stops it |
+  | `window.pid()` | Linux: the program the windows belong to, for a desktop that is asked by it; 0 elsewhere |
+  | `computer.onDevices(fn)` | Windows: some device came or went. It doesn't say which |
+- **Drawn windows** (new in 4: `ctx.window.draws` is true). `window.open({draw: true, …})` without `html` has no page and so no web view, which
+  saves its memory. It is see-through where nothing is drawn. The same things as on others work on it (`place`, `shape`, `material`, `on('drop')`…), and:
+  - `win.draw(list)`: all it shows from now on, back to front. Call it only when something looks different; at rest it costs nothing. In points, from the left top:
+
+    | | |
+    |---|---|
+    | `{path: 'M0 0h9v9z'}` `{box: [x, y, w, h], round: 8}` `{circle: [x, y, r, ry]}` | a shape with `fill`, `stroke`, `width`, `dash: [on, off]`, `ends: 'flat'`. `path` is an SVG path's; `round` one radius or four, from the left top |
+    | `{text, box, size, weight, fill, align, even}` | one line in the middle of the box's height, cut with … `align`: `left`, `middle`, `right`. `even: true`: digits all as wide, for what counts |
+    | `{image: name, box, round}` | a picture that `win.image` gave, stretched over the box |
+    | `{lens: name, box, of: [x, y, w, h], round, …}` | that picture seen through thick glass, as over a picture of what is behind the window (`ctx.window.lens` is true where it is known); see below |
+    | `{in: [...], clip: shape}` | several, cut to a shape |
+    | `{reel: [[...], [...]], ms, name}` | turns from one list to the next every `ms`, by itself: for what goes on while the plugin rests. Drawn again with the same name it goes on |
+
+    On each: `at: [a, b, c, d, e, f]` (as SVG's `matrix`), `seen` (0 to 1). A colour is `#rrggbb` or `#rrggbbaa`, or `{line: [x, y, x2, y2], stops: [[0, '#…'], [1, '#…']]}`, or
+    `{round: [x, y, r], stops}`. What can't be read is left out.
+    A lens fills its box (clip it to its own shape). `of`: where the picture is. `round`: its corners; `flat: [left, top, right, bottom]`: true where it goes on past the
+    edge of the screen. `tint: '#rrggbbaa'`, `frost` (0 clear to 1 blurred, by `blur` points, 9), `light` along its rim (0 to 2), `bright` (1), `melt: ['top', from, to]`: out of
+    black from that side, `mend: [x, y, w, h]`: this part of the picture is drawn over with what is beside it (the window itself was in it), `rough: true` while it moves.
+    It is drawn by the processor, and only again when something of it changes.
+  - `win.image(name, 'data:image/png;base64,…')`: a picture for `{image: name}`; `null`: it's done with. At most 32, 8 MB each.
+  - `await win.measure([{text, size, weight, even}])`: how wide each would be, in points; 64 at most. `[]` when the window has gone.
+  - `on('pointer', (e) => …)`: `e.type` is `enter`, `move`, `leave`, `down`, `up` (`button`: 0 left, 1 middle, 2 right), `wheel` (`dx`, `dy`), `files` (held over it) or
+    `nofiles`; with `x`, `y`. Which part of the drawing that is, the plugin knows.
+- `require('electron')` gives only `screen`, `nativeTheme`, `nativeImage`, `clipboard`, `desktopCapturer` (once the person allows the screen),
+  `powerMonitor`, `systemPreferences` and `app.getFileIcon`, for plugins made for 3. TwinDesk's windows and pages can't be reached: `BrowserWindow.getAllWindows()`
+  is empty and there is no `BaseWindow`. A new plugin does without `electron`.
+
 ## Cost
 
 A plugin that is on and idle must cost nothing you could measure. TwinDesk's own part follows that, so use it: listen
@@ -257,9 +302,28 @@ lists it; `TwinDesk.phone.can(name)` says whether it is there. All of it works o
 | `share({title, text})` | the phone's share sheet | `share` |
 | `open(url)` | an https address, in the browser | `open` |
 | `voice()` | one sentence, spoken; `''` if nothing was. Android only: the iPhone's keyboard has dictation | `voice` |
+| `record(fn)` `stopRecord()` | the microphone, below. Android only | `record` |
 | `motion(fn)` | `fn({rot, up, dt})` up to 80 times a second: the turn in radians since the last one, and which way is up, by the phone's x, y and z. null: no gyroscope. Returns a function that ends it | `motion` |
 
 A picture or a photo: `<input type="file" accept="image/*">`.
+
+**Recording.** With `"record"` in `phone.uses`, since TwinDesk 4. Ask `TwinDesk.phone.can('record')` first: false on an iPhone, in TwinDesk Web and in an
+earlier TwinDesk. `record(fn)` starts only after a tap in the page, and the first time Android asks the person. It gives `{audio, type}` once
+`stopRecord()` is called or 45 seconds are over: base64 of an .m4a (AAC), `'audio/mp4'`, 240000 characters at most, so it fits in one
+`TwinDesk.call`. `fn`, when there is one, gets what there is so far about every 2 seconds, as `'audio/aac'`.
+
+```js
+talk.onclick = async () => {
+  if (talking) return TwinDesk.phone.stopRecord();
+  talking = true;
+  try { const { audio, type } = await TwinDesk.phone.record(); await TwinDesk.call('heard', { audio, type }); }
+  catch (e) { say.textContent = e.message; }   // not allowed, or a call has the microphone: a sentence to show
+  talking = false;
+};
+```
+
+TwinDesk shows over the page that it's recording; a tap there ends it too. Closing the page, leaving the app or losing the computer throws the
+recording away. Nothing is kept on the phone or the computer. What was said may have been misheard: show it, and let a person start what it asks for.
 
 TwinDesk Web has no `voice` and doesn't open without the computer (no `keep` or `away`). The rest is there when the browser has it, so ask
 `TwinDesk.phone.can(name)`.
@@ -364,7 +428,7 @@ ctx.peer.onFile('photo', { max: 50e6, accept: ({ name, size, data }, from) => si
 
 ## The newer capabilities
 
-`actions` `events` `phone` `control` `confirm` `shortcuts` `window` `phonewindow` `crossing` `flick` `computer` `screen` `input`. The names in `ctx` are the same, but
+`actions` `events` `phone` `control` `confirm` `shortcuts` `window` `phonewindow` `crossing` `flick` `computer` `screen` `input` `trackpad`. The names in `ctx` are the same, but
 for `ctx.phoneWindow`. Their code is loaded when the first plugin that asks for one starts. Devices are named by id
 (`ctx.phone.devices()`, `ctx.devices.list()`); where a phone's id may be left out, it is the last one that connected.
 Functions that ask a phone return promises, and throw a sentence you can show.
@@ -568,7 +632,7 @@ elsewhere has none.
 
 | `computer.` | |
 |---|---|
-| `can()` | `{sound, mixer, media, brightness, bluetooth, windows, apps, share}`, at once: false where this computer hasn't it |
+| `can()` | `{sound, mixer, media, brightness, keyboard, bluetooth, windows, apps, share}`, at once: false where this computer hasn't it |
 | `share(paths)` | the system's own Share for files, at the pointer: the Mac's menu (AirDrop is in it), Windows' Share. None on Linux |
 | `sound.get()` | `{level, muted, mic: {level, muted}, outputs, inputs}`, the last two `[{id, name, on}]` |
 | `sound.set({level, muted})` `.mic({level, muted})` `.output(id)` `.input(id)` | either of the two may be left out |
@@ -576,6 +640,7 @@ elsewhere has none.
 | `media.now({art})` | `{app, title, artist, album, playing, position, duration}` or null. Seconds; null where the app doesn't say. With `art: true` also the cover, a data URL or '' (on Linux only one that is a file) |
 | `media.act('play', 'pause', 'toggle', 'next', 'prev' or 'seek', {pos})` | |
 | `brightness.list()` `.set(level, id)` | `[{id, name, level, internal}]` |
+| `keyboard.get()` `.set(level)` | the light under the keys: `{level}`, or null where there's none. Since 4.0.0. A Mac's, and a Linux laptop's with brightnessctl |
 | `bluetooth.get()` `.set(on)` `.connect(id, on)` | `{on, devices: [{id, name, connected, audio}]}` |
 | `windows.list()` `.act(id, 'front', 'minimize', 'restore' or 'close')` `.place(id, {x, y, width, height})` `.snap(id, {x, y, width, height}, {display, next})`: a part of its display, 0 to 1, or of another. `.board()` → `{apps: [{name, icon, windows: [{id, title, minimized, front, display, x, y, width, height}]}], displays}`, places 0 to 1; also `desktops: [{id, name, current, windows}]` and `can: {add, move}`. `.desktop(id)` goes to a virtual desktop (`'new'`: a new one), `.desktop(id, window)` moves a window there. Desktops: Windows and macOS, moving: Windows | `[{id, app, title, minimized, front, x, y, width, height}]`. Not on Wayland |
 | `apps.list({icons})` `.open(id)` | `[{id, name, icon}]` |
@@ -669,6 +734,20 @@ await ctx.input.type('Hello');
 - After a yes it waits, at most 10 seconds, until their hands are off and TwinDesk's window is no longer in front.
 - Taken back, or the plugin turned off: an action stops halfway, and what it held down is let go.
 
+### trackpad
+
+Since TwinDesk 4.0.0. One finger sliding along an edge of this computer's trackpad, as a slider. Nothing else of the trackpad is told,
+and it's read only while you listen.
+
+- `trackpad.edges({edges: ['left', 'right', 'top', 'bottom'], size}, fn)` returns what stops it. `size`: how much of the trackpad is an edge,
+  0.02 to 0.2, 0.06 by itself. `fn({at, edge, by, pos})`: `at` is `start`, `move` or `end`; `by` is how far the finger went along the edge since the
+  start, 1 being the whole side, up and right being more; `pos` is where on it the finger is, from the bottom or the left.
+- `trackpad.info()` → `{here, why}`: `why` is a sentence when there's no trackpad TwinDesk can read.
+
+A finger counts when it came down in the edge alone and goes along it. The pointer stays where it is meanwhile. Two fingers, a drag and a finger that
+comes from the middle are left alone, and so is everything while the mouse is on another computer. Set what you change at most
+once at a time, the newest value last: moves come up to 80 times a second.
+
 ### phonewindow
 
 `ctx.phoneWindow`: the windows of a phone's screen, its apps and its camera on this computer.
@@ -704,6 +783,7 @@ when the layer goes. Until `capture()` the window's input is untouched, and with
 | `clipboard` event | at once | up to 2 s | up to 2 s | up to 2 s, where the desktop lets apps read it |
 | `crossing` | yes | yes | with compositing | no, `why()` says so |
 | Placed windows (`at`) | yes | yes | yes | the system places them |
+| `trackpad` | precision touchpads | built in and Magic Trackpad | once TwinDesk may read the mouse and keyboard, `info()` says so | the same |
 | `screen` | yes | with Screen Recording allowed | yes | with spectacle, grim or gnome-screenshot; every display in one picture |
 | `actions` | the catalogue says what isn't there | the same | the same | fewer: no windows, no app in front |
 

@@ -1,6 +1,6 @@
 // TwinDesk — Copyright (C) 2026 inukaasith. GPL-3.0, see LICENSE.
 // The window's look (General › Appearance), in the main process of each app: the style (Aether, the
-// default, saved as 'glass', or Simple; shared/ui-glass.css, ui-look.css), the theme (System, Light, Dark) and the accent colour.
+// default, saved as 'glass', or Simple; shared/ui/ui-glass.css, ui-look.css), the theme (System, Light, Dark) and the accent colour.
 // settings.ui.style, settings.ui.theme and settings.ui.accent (Aether and Simple); an empty accent
 // follows the system's accent colour (macOS and Windows; Linux has none to read: blue).
 // A local preference, never synchronized to another device.
@@ -30,17 +30,19 @@ const themeAccent = (v) => (typeof v === 'string' && /^[a-z0-9][a-z0-9-]{0,19}$/
 // settings.ui.backdrop: what is behind Aether, '' its gradient or 'solid' (plain dark or light surfaces with a touch of the
 // accent, as the Android app's).
 const backdrop = (v) => (v === 'solid' ? 'solid' : '');
-// settings.ui.tray: the tray icon, '' in colour or 'plain' (white, or black on a light taskbar).
-const tray = (v) => (v === 'plain' ? 'plain' : '');
+// settings.ui.tray: the tray icon, '' in colour or 'plain' (white, or black on a light taskbar). The Mac's: '' plain, as the menu bar's others, or 'colour'.
+const tray = (v) => (v === 'plain' || v === 'colour' ? v : '');
 
-// settings.ui.logo: TwinDesk's own icon, '' Liquid Glass or 'flat' (without a box, but in the Dock), 'first' (3.6.4's first) or 'classic', dark or light as the window is; or
+// settings.ui.logo: TwinDesk's own icon, '' the one it comes with ('own'), 'glass' (3.6.5's Liquid Glass) or 'flat' (without a box, but in the Dock), 'first' (3.6.4's first) or 'classic', dark or light as the window is; or
 // 'glass-dark', 'classic-light'…: always that, on its box.
-const LOGOS = ['flat', 'first', 'classic', ...['glass', 'flat', 'first', 'classic'].flatMap((l) => [l + '-dark', l + '-light'])];
+const LOGOS = ['glass', 'flat', 'first', 'classic', ...['own', 'glass', 'flat', 'first', 'classic'].flatMap((l) => [l + '-dark', l + '-light'])];
+// settings.ui.brand: where TwinDesk's mark and name are, '' at the top of the sidebar (up in the title bar once it's scrolled) or 'bar' (always there).
+const brand = (v) => (v === 'bar' ? 'bar' : '');
 const logo = (v) => (LOGOS.includes(v) ? v : '');
 // The picture for the window, the taskbar or the Dock; '': the app's own.
 const logoFile = (assets, v) => {
   if (!logo(v)) return '';
-  const bare = process.platform !== 'darwin' && /^(glass|flat)/.test(v); // its dark one is a file of its own: without either, no box
+  const bare = process.platform !== 'darwin' && /^(own|glass|flat)/.test(v); // its dark one is a file of its own: without either, no box
   return require('path').join(assets, `logo-${bare ? v : v.replace(/-dark$/, '')}.png`);
 };
 
@@ -59,7 +61,7 @@ function view(ui, systemPreferences) {
   const a = accent(ui && ui.accent);
   const skin = skinOf(ui && ui.style);
   const s = style(ui && ui.style);
-  return { style: skin || STYLES.includes(s) ? s : 'glass', skin, skins: skins.map(({ id, name, light, dark, colors, base }) => ({ id, name, light, dark, colors, base })), theme: theme(ui && ui.theme), accent: a, themeAccent: themeAccent(ui && ui.themeAccent), backdrop: backdrop(ui && ui.backdrop), tray: tray(ui && ui.tray), logo: logo(ui && ui.logo), os: os || FALLBACK, color: a || os || FALLBACK, accents: ACCENTS };
+  return { style: skin || STYLES.includes(s) ? s : 'glass', skin, skins: skins.map(({ id, name, light, dark, colors, base }) => ({ id, name, light, dark, colors, base })), theme: theme(ui && ui.theme), accent: a, themeAccent: themeAccent(ui && ui.themeAccent), backdrop: backdrop(ui && ui.backdrop), brand: brand(ui && ui.brand), tray: tray(ui && ui.tray), logo: logo(ui && ui.logo), os: os || FALLBACK, color: a || os || FALLBACK, accents: ACCENTS };
 }
 
 // nativeTheme.themeSource for a theme choice. On Linux, "system" is left to linux/theme.js.
@@ -75,4 +77,4 @@ function ground(ui, dark) {
   return (v.skin ? v.skin.base : v.style) === 'simple' ? (dark ? '#1e1e1f' : '#f2f2f5') : dark ? '#151518' : '#f2f2f5';
 }
 
-module.exports = { ground, setSkins, styles, THEMES, STYLES, ACCENTS, FALLBACK, style, theme, accent, themeAccent, backdrop, tray, logo, logoFile, osAccent, view, applyTheme };
+module.exports = { ground, setSkins, styles, THEMES, STYLES, ACCENTS, FALLBACK, style, theme, accent, themeAccent, backdrop, tray, brand, logo, logoFile, osAccent, view, applyTheme };
