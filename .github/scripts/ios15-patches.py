@@ -592,6 +592,14 @@ edit(
     "            .modifier(PersistentOverlaysCompat(hidden: true)) // persistentSystemOverlays is iOS 16",
 )
 
+# SettingsView: Color.gradient is iOS 16; a LinearGradient of the same
+# colour fading to a lighter shade is the iOS 15 equivalent.
+edit(
+    "ios/TwinDesk/UI/SettingsView.swift",
+    "                            .frame(width: 34, height: 34).background(s.color.gradient, in: RoundedRectangle(cornerRadius: 9, style: .continuous))",
+    "                            .frame(width: 34, height: 34).background(LinearGradient(colors: [s.color, s.color.opacity(0.65)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 9, style: .continuous)) // Color.gradient is iOS 16",
+)
+
 if changed:
     subprocess.check_call(["git", "add", "--"] + changed)
     print("ios15-patches: applied to " + ", ".join(changed))
